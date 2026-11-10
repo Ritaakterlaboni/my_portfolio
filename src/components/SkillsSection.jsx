@@ -1,40 +1,276 @@
-import { FaBootstrap, FaCss3Alt, FaGitAlt, FaGithub, FaHtml5, FaJs, FaNodeJs, FaReact } from 'react-icons/fa';
-import { SiExpress, SiFirebase, SiMongodb, SiTailwindcss } from 'react-icons/si';
+import { useState } from 'react';
+import {
+  FaReact,
+  FaNodeJs,
+  FaHtml5,
+  FaCss3Alt,
+  FaJs,
+  FaBootstrap,
+  FaGitAlt,
+  FaGithub,
+  FaCode,
+  FaDatabase,
+  FaTools,
+} from 'react-icons/fa';
+import {
+  SiTailwindcss,
+  SiExpress,
+  SiMongodb,
+  SiFirebase,
+  SiVite,
+  SiPostman,
+} from 'react-icons/si';
 import SectionHeading from './SectionHeading';
 
-const skills = [
-  { name: 'HTML', icon: <FaHtml5 /> },
-  { name: 'CSS', icon: <FaCss3Alt /> },
-  { name: 'JavaScript', icon: <FaJs /> },
-  { name: 'React', icon: <FaReact /> },
-  { name: 'Tailwind CSS', icon: <SiTailwindcss /> },
-  { name: 'Bootstrap', icon: <FaBootstrap /> },
-  { name: 'Node.js', icon: <FaNodeJs /> },
-  { name: 'Express.js', icon: <SiExpress /> },
-  { name: 'MongoDB', icon: <SiMongodb /> },
-  { name: 'Firebase', icon: <SiFirebase /> },
-  { name: 'Git', icon: <FaGitAlt /> },
-  { name: 'GitHub', icon: <FaGithub /> }
+const skillCategories = [
+  {
+    id: 'all',
+    label: 'All Skills',
+  },
+  {
+    id: 'frontend',
+    label: 'Frontend',
+    icon: <FaCode />,
+  },
+  {
+    id: 'backend',
+    label: 'Backend & DB',
+    icon: <FaDatabase />,
+  },
+  {
+    id: 'tools',
+    label: 'Tools & DevOps',
+    icon: <FaTools />,
+  },
+];
+
+const allSkills = [
+  // Frontend
+  {
+    name: 'React.js',
+    category: 'frontend',
+    icon: <FaReact />,
+    color: '#61dafb',
+    level: '90%',
+    desc: 'Components, Hooks, State Management & SPA Routing',
+  },
+  {
+    name: 'JavaScript (ES6+)',
+    category: 'frontend',
+    icon: <FaJs />,
+    color: '#f7df1e',
+    level: '88%',
+    desc: 'Async/Await, DOM Manipulation, Closures, APIs',
+  },
+  {
+    name: 'Tailwind CSS',
+    category: 'frontend',
+    icon: <SiTailwindcss />,
+    color: '#38bdf8',
+    level: '92%',
+    desc: 'Modern Utility-First Design, Glassmorphism & Custom Themes',
+  },
+  {
+    name: 'HTML5',
+    category: 'frontend',
+    icon: <FaHtml5 />,
+    color: '#e34f26',
+    level: '95%',
+    desc: 'Semantic Markup, Accessibility & SEO Optimization',
+  },
+  {
+    name: 'CSS3',
+    category: 'frontend',
+    icon: <FaCss3Alt />,
+    color: '#1572b6',
+    level: '90%',
+    desc: 'Flexbox, CSS Grid, Keyframe Animations & Responsive Layouts',
+  },
+  {
+    name: 'Bootstrap',
+    category: 'frontend',
+    icon: <FaBootstrap />,
+    color: '#7952b3',
+    level: '85%',
+    desc: 'Grid Systems, Rapid Prototyping & Reusable Components',
+  },
+
+  // Backend & DB
+  {
+    name: 'Node.js',
+    category: 'backend',
+    icon: <FaNodeJs />,
+    color: '#68a063',
+    level: '82%',
+    desc: 'Event-Driven Server Runtime & REST Microservices',
+  },
+  {
+    name: 'Express.js',
+    category: 'backend',
+    icon: <SiExpress />,
+    color: '#ffffff',
+    level: '85%',
+    desc: 'Middleware, Routing & Server-Side API Architecture',
+  },
+  {
+    name: 'MongoDB',
+    category: 'backend',
+    icon: <SiMongodb />,
+    color: '#47a248',
+    level: '84%',
+    desc: 'NoSQL Database, Schema Design, Aggregations & Mongoose',
+  },
+  {
+    name: 'Firebase',
+    category: 'backend',
+    icon: <SiFirebase />,
+    color: '#ffca28',
+    level: '80%',
+    desc: 'Authentication, Firestore Real-Time DB & Hosting',
+  },
+
+  // Tools & Workflow
+  {
+    name: 'Git',
+    category: 'tools',
+    icon: <FaGitAlt />,
+    color: '#f05032',
+    level: '88%',
+    desc: 'Version Control, Branching, Merging & Rebase',
+  },
+  {
+    name: 'GitHub',
+    category: 'tools',
+    icon: <FaGithub />,
+    color: '#c9d1d9',
+    level: '90%',
+    desc: 'Remote Repositories, Pull Requests & Code Collaboration',
+  },
+  {
+    name: 'Vite',
+    category: 'tools',
+    icon: <SiVite />,
+    color: '#646cff',
+    level: '88%',
+    desc: 'Next-Gen Frontend Tooling & Fast HMR Bundling',
+  },
+  {
+    name: 'Postman',
+    category: 'tools',
+    icon: <SiPostman />,
+    color: '#ff6c37',
+    level: '85%',
+    desc: 'API Testing, Endpoint Mocking & Documentation',
+  },
 ];
 
 export default function SkillsSection() {
-  return (
-    <section className="px-0 py-6">
-      <div className="mx-auto w-[min(1150px,92%)]">
-        <SectionHeading eyebrow="02. My Skills" title="Core Skills & Tools" />
+  const [activeCategory, setActiveCategory] = useState('all');
 
-        <div className="mt-8 overflow-hidden rounded-[22px] border border-[var(--border)] bg-[var(--card)] py-8 shadow-soft">
-          <div className="flex w-max animate-skill-slider gap-3 px-6 hover:[animation-play-state:paused]">
-            {[...skills, ...skills].map((skill, index) => (
-              <div key={`${skill.name}-${index}`} className="flex shrink-0 items-center gap-2 rounded-full border border-[var(--border)] bg-[#131621] px-3 py-2 text-sm text-slate-200">
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-[var(--brand)]/25 to-[var(--brand-2)]/15 text-sm font-semibold text-[var(--brand-2)]">
+  const filteredSkills = activeCategory === 'all'
+    ? allSkills
+    : allSkills.filter((s) => s.category === activeCategory);
+
+  return (
+    <section id="skills" className="relative py-24 sm:py-32 overflow-hidden">
+      {/* Background Subtle Gradient */}
+      <div className="absolute top-1/3 right-10 w-[500px] h-[400px] bg-indigo-600/10 blur-[140px] pointer-events-none rounded-full" />
+      <div className="absolute bottom-10 left-10 w-[400px] h-[350px] bg-cyan-600/10 blur-[140px] pointer-events-none rounded-full" />
+
+      <div className="relative mx-auto w-[min(1240px,92%)]">
+        {/* Section Heading */}
+        <SectionHeading
+          eyebrow="02. Technical Arsenal"
+          title="Skills, Tools &"
+          highlight="Technologies"
+          description="A comprehensive toolkit refined through internships, real-world development projects, and rigorous computer science coursework."
+          center={true}
+        />
+
+        {/* Dynamic Infinite Marquee Ticker */}
+        <div className="mb-14 overflow-hidden rounded-2xl border border-white/10 bg-dark-900/60 py-4 backdrop-blur-xl shadow-glass">
+          <div className="flex w-max animate-marquee gap-6 px-4 hover:[animation-play-state:paused]">
+            {[...allSkills, ...allSkills].map((skill, index) => (
+              <div
+                key={`${skill.name}-${index}`}
+                className="flex items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-xs font-semibold text-slate-300 backdrop-blur-sm transition-all hover:border-indigo-500/50 hover:text-white"
+              >
+                <span className="text-base" style={{ color: skill.color }}>
                   {skill.icon}
                 </span>
-                <span className="whitespace-nowrap">{skill.name}</span>
+                <span>{skill.name}</span>
               </div>
             ))}
           </div>
         </div>
+
+        {/* Category Filter Tabs */}
+        <div className="mb-10 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+          {skillCategories.map((cat) => {
+            const isActive = activeCategory === cat.id;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => setActiveCategory(cat.id)}
+                className={`flex items-center gap-2 rounded-full px-5 py-2.5 text-xs sm:text-sm font-semibold transition-all duration-300 ${
+                  isActive
+                    ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-glow-indigo scale-105'
+                    : 'border border-white/10 bg-dark-900/80 text-slate-400 hover:border-indigo-500/30 hover:text-white'
+                }`}
+              >
+                {cat.icon && <span className="text-xs">{cat.icon}</span>}
+                <span>{cat.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Skills Cards Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+          {filteredSkills.map((skill) => (
+            <div
+              key={skill.name}
+              className="group relative overflow-hidden rounded-2xl border border-white/10 bg-dark-900/70 p-5 backdrop-blur-xl shadow-glass transition-all duration-300 hover:-translate-y-2 hover:border-indigo-500/40 hover:shadow-card-hover"
+            >
+              {/* Top Row: Icon & Mastery */}
+              <div className="flex items-center justify-between mb-3.5">
+                <div
+                  className="flex h-12 w-12 items-center justify-center rounded-xl border border-white/10 bg-dark-950 text-2xl transition-transform duration-300 group-hover:scale-110 shadow-sm"
+                  style={{ color: skill.color }}
+                >
+                  {skill.icon}
+                </div>
+                <span className="font-mono text-xs font-bold text-slate-400 group-hover:text-cyan-300 transition-colors">
+                  {skill.level}
+                </span>
+              </div>
+
+              {/* Skill Name */}
+              <h3 className="font-display text-base font-bold text-white group-hover:text-cyan-300 transition-colors">
+                {skill.name}
+              </h3>
+
+              {/* Skill Description */}
+              <p className="mt-1 text-xs text-slate-400 leading-relaxed line-clamp-2">
+                {skill.desc}
+              </p>
+
+              {/* Animated Progress Bar */}
+              <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-white/5">
+                <div
+                  className="h-full rounded-full transition-all duration-1000 ease-out"
+                  style={{
+                    width: skill.level,
+                    backgroundColor: skill.color,
+                    boxShadow: `0 0 10px ${skill.color}80`,
+                  }}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+
       </div>
     </section>
   );

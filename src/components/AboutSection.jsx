@@ -1,142 +1,220 @@
+import { useEffect, useRef, useState } from 'react';
+import { FaGraduationCap, FaBriefcase, FaCode, FaLaptopCode, FaCheckCircle, FaAward, FaGithub, FaLayerGroup } from 'react-icons/fa';
 import SectionHeading from './SectionHeading';
 
+const stats = [
+  { count: 12, suffix: '+', label: 'Projects Completed', icon: <FaCode className="text-cyan-400" /> },
+  { count: 73, suffix: '+', label: 'GitHub Repositories', icon: <FaGithub className="text-indigo-400" /> },
+  { count: 4, suffix: '+', label: 'Certifications', icon: <FaAward className="text-purple-400" /> },
+  { count: 100, suffix: '%', label: 'Code Dedication', icon: <FaCheckCircle className="text-emerald-400" /> },
+];
+
+const highlights = [
+  {
+    title: 'Modern Architecture',
+    desc: 'Component-driven frontend design using React, state management, modular components, and reusable UI systems.',
+  },
+  {
+    title: 'Pixel-Perfect Execution',
+    desc: 'Translating Figma & UI mockups into clean, fluid, responsive layouts optimized for all device breakpoints.',
+  },
+  {
+    title: 'Full-Stack Proficiency',
+    desc: 'Connecting intuitive frontend interfaces with Node.js, Express, MongoDB REST APIs, and database models.',
+  },
+  {
+    title: 'Continuous Learner',
+    desc: 'Currently studying B.Sc. in CSE, continuously mastering modern web engineering patterns and best practices.',
+  },
+];
+
 export default function AboutSection() {
+  const [counts, setCounts] = useState(stats.map(() => 0));
+  const statsRef = useRef(null);
+  const hasAnimatedRef = useRef(false);
+
+  useEffect(() => {
+    const node = statsRef.current;
+    if (!node) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !hasAnimatedRef.current) {
+          hasAnimatedRef.current = true;
+          stats.forEach((stat, idx) => {
+            const duration = 1800;
+            const steps = 40;
+            const stepVal = stat.count / steps;
+            let current = 0;
+            const timer = setInterval(() => {
+              current += stepVal;
+              if (current >= stat.count) {
+                current = stat.count;
+                clearInterval(timer);
+              }
+              setCounts((prev) => {
+                const next = [...prev];
+                next[idx] = Math.floor(current);
+                return next;
+              });
+            }, duration / steps);
+          });
+        }
+      },
+      { threshold: 0.3 }
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <section id="about" className="bg-transparent">
-      <div className="bg-[rgba(18,20,27,0.6)]">
-        <main className="mx-auto grid w-[min(1150px,92%)] grid-cols-1 gap-10 py-24 lg:grid-cols-[1.05fr_0.95fr] lg:py-28">
-          <div className="flex items-center">
-            <div className="relative h-full min-h-[440px] w-full overflow-hidden rounded-[28px] border border-[var(--border)] bg-[radial-gradient(circle_at_top_left,_rgba(91,140,255,0.26),_transparent_45%),linear-gradient(135deg,_rgba(255,255,255,0.04),_rgba(255,255,255,0.02))] p-6 shadow-soft">
-              <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.06)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.06)_1px,transparent_1px)] bg-[size:28px_28px] opacity-40" />
-              <div className="absolute left-8 top-8 h-24 w-24 rounded-full border border-white/20 bg-[var(--brand)]/20" />
-              <div className="absolute bottom-10 right-10 h-28 w-28 rounded-full border border-[var(--brand-2)]/40" />
-              <div className="absolute left-[12%] top-[22%] h-24 w-[2px] rotate-12 bg-white/20" />
-              <div className="absolute right-[12%] top-[16%] h-[2px] w-24 bg-white/20" />
+    <section id="about" className="relative py-24 sm:py-32 overflow-hidden">
+      {/* Background Subtle Mesh */}
+      <div className="absolute top-1/2 left-0 w-[450px] h-[450px] bg-blue-600/10 blur-[130px] pointer-events-none rounded-full" />
+      <div className="absolute bottom-0 right-0 w-[450px] h-[450px] bg-purple-600/10 blur-[130px] pointer-events-none rounded-full" />
 
-              <div className="absolute left-10 top-10 rounded-lg border border-white/10 bg-[#0f121a]/80 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--brand-2)]">
-                &lt;/&gt;
-              </div>
-              <div className="absolute right-8 top-16 rounded-lg border border-white/10 bg-[#0f121a]/80 px-3 py-2 text-[11px] font-semibold tracking-[0.2em] text-slate-200">
-                {'{}'} React
-              </div>
-              <div className="absolute bottom-10 left-20 rounded-lg border border-white/10 bg-[#0f121a]/80 px-3 py-2 text-[11px] text-slate-300">
-                UI / Tailwind
-              </div>
+      <div className="relative mx-auto w-[min(1240px,92%)]">
+        {/* Section Heading */}
+        <SectionHeading
+          eyebrow="01. About Me"
+          title="Bridging Design &"
+          highlight="Engineering"
+          description="Crafting engaging digital journeys with modern technologies, meticulous attention to detail, and a passion for exceptional user experiences."
+          center={true}
+        />
 
-              <div className="relative flex h-full flex-col rounded-[24px] border border-white/10 bg-[rgba(10,12,18,0.82)] p-4 backdrop-blur sm:p-5">
-                <div className="mb-4 flex items-center justify-between text-[10px] uppercase tracking-[0.3em] text-[var(--muted)]">
-                  <span className="flex items-center gap-2">
-                    <span className="h-2 w-2 rounded-full bg-[var(--brand)]" />
-                    interface studio
-                  </span>
-                  <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1">MERN</span>
-                </div>
-
-                <div className="flex flex-1 flex-col gap-3 lg:flex-row">
-                  <div className="flex-1 rounded-[18px] border border-white/10 bg-slate-900/80 p-3 shadow-[0_18px_40px_rgba(0,0,0,0.32)] sm:p-4">
-                    <div className="mb-3 flex items-center gap-2 text-[11px] text-[var(--muted)]">
-                      <span className="h-2 w-2 rounded-full bg-emerald-400" />
-                      editor
-                    </div>
-                    <div className="rounded-[14px] border border-white/10 bg-slate-950/90 p-3">
-                      <div className="mb-3 flex items-center gap-2 text-[10px] uppercase tracking-[0.25em] text-[var(--muted)]">
-                        <span className="h-2 w-2 rounded-full bg-[var(--brand)]" />
-                        VS Code
-                      </div>
-                      <div className="grid grid-cols-[0.9fr_1.1fr] gap-2">
-                        <div className="rounded-[10px] border border-white/10 bg-white/5 p-2">
-                          <div className="mb-2 h-2 w-10 rounded-full bg-white/20" />
-                          <div className="mb-2 h-2 w-16 rounded-full bg-white/10" />
-                          <div className="h-2 w-12 rounded-full bg-white/10" />
-                        </div>
-                        <div className="rounded-[10px] border border-white/10 bg-gradient-to-br from-slate-800 to-slate-900 p-2">
-                          <div className="mb-2 flex gap-1">
-                            <div className="h-2 w-6 rounded-full bg-sky-400/70" />
-                            <div className="h-2 w-8 rounded-full bg-emerald-400/70" />
-                          </div>
-                          <div className="space-y-1 font-mono text-[9px] leading-4 text-slate-300">
-                            <div>{'<'}div className="card"{'>'}</div>
-                            <div className="pl-3 text-sky-300">{'{'} ... {'}'}</div>
-                            <div>{'</'}div{'>'}</div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="mt-3 rounded-[14px] border border-white/10 bg-gradient-to-br from-white/5 to-white/0 p-3">
-                      <div className="mb-2 flex items-center justify-between text-[10px] uppercase tracking-[0.25em] text-[var(--muted)]">
-                        <span>wireframe</span>
-                        <span className="rounded-full border border-white/10 px-2 py-1">UX</span>
-                      </div>
-                      <div className="grid grid-cols-3 gap-2">
-                        <div className="h-10 rounded-lg border border-white/10 bg-slate-950/70" />
-                        <div className="h-10 rounded-lg border border-white/10 bg-gradient-to-br from-[var(--brand)]/40 to-[var(--brand-2)]/20" />
-                        <div className="h-10 rounded-lg border border-white/10 bg-slate-950/70" />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex-1 rounded-[18px] border border-white/10 bg-gradient-to-br from-slate-800 to-slate-900 p-3 shadow-[0_18px_40px_rgba(0,0,0,0.32)] sm:p-4">
-                    <div className="mb-3 flex items-center justify-between text-[10px] uppercase tracking-[0.3em] text-[var(--muted)]">
-                      <span>browser</span>
-                      <span className="rounded-full border border-white/10 bg-white/5 px-2 py-1">3D</span>
-                    </div>
-                    <div className="rounded-[14px] border border-white/10 bg-slate-950/90 p-3">
-                      <div className="mb-3 flex items-center gap-2">
-                        <div className="h-2.5 w-2.5 rounded-full bg-red-400/80" />
-                        <div className="h-2.5 w-2.5 rounded-full bg-yellow-400/80" />
-                        <div className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
-                      </div>
-                      <div className="grid gap-2">
-                        <div className="rounded-[10px] border border-white/10 bg-white/5 p-2">
-                          <div className="mb-2 h-2 w-24 rounded-full bg-white/20" />
-                          <div className="grid gap-2 sm:grid-cols-2">
-                            <div className="h-12 rounded-[10px] border border-white/10 bg-gradient-to-br from-[var(--brand)]/30 to-[var(--brand-2)]/10" />
-                            <div className="h-12 rounded-[10px] border border-white/10 bg-slate-800/80" />
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <div className="flex-1 rounded-[10px] border border-white/10 bg-slate-900/80 p-2">
-                            <div className="mb-2 h-2 w-14 rounded-full bg-white/20" />
-                            <div className="h-8 rounded-[8px] border border-white/10 bg-gradient-to-br from-white/10 to-white/5" />
-                          </div>
-                          <div className="rounded-[10px] border border-white/10 bg-slate-900/80 p-2">
-                            <div className="h-8 w-8 rounded-[8px] border border-white/10 bg-gradient-to-br from-[var(--brand)]/40 to-[var(--brand-2)]/20" />
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="mt-3 grid grid-cols-2 gap-2 text-[10px] uppercase tracking-[0.25em] text-[var(--muted)]">
-                      <div className="rounded-[12px] border border-white/10 bg-white/5 p-2 text-center">React</div>
-                      <div className="rounded-[12px] border border-white/10 bg-white/5 p-2 text-center">Tailwind</div>
-                      <div className="rounded-[12px] border border-white/10 bg-white/5 p-2 text-center">Node.js</div>
-                      <div className="rounded-[12px] border border-white/10 bg-white/5 p-2 text-center">MongoDB</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex flex-col justify-center">
-            <SectionHeading eyebrow="01. About Me" title="Let me introduce myself." />
-
-            <div className="rounded-[18px] border border-[var(--border)] bg-[var(--card)] p-6 shadow-soft">
-              <h3 className="mb-4 text-2xl font-semibold text-white">Introduction</h3>
-               <p className="leading-8 text-[var(--muted)]">
-                Hi, I'm <span className="font-semibold text-white">Rita Akter Laboni</span>, a
-                passionate <span className="text-[var(--brand)]">MERN Stack Developer</span>{" "}
-                currently pursuing a B.Sc. in Computer Science and Engineering. I have
-                completed a frontend development internship, where I gained hands-on
-                experience building responsive and user-friendly web applications. I work
-                with React, JavaScript, Tailwind CSS, Node.js, Express.js, and MongoDB to
-                create clean, scalable, and high-performance solutions. I enjoy learning
-                new technologies, solving real-world problems, and building modern digital
-                experiences that deliver excellent user satisfaction.
-                </p>
-            </div>
+        {/* Main Grid: Visual Bio Card & Details */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
           
+          {/* Left Column: Interactive Visual Showcase */}
+          <div className="lg:col-span-5 flex flex-col justify-between">
+            <div className="relative h-full overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b from-dark-850/80 to-dark-900/90 p-7 backdrop-blur-xl shadow-glass flex flex-col justify-between">
+              
+              {/* Top Accent Pill */}
+              <div className="flex items-center justify-between border-b border-white/10 pb-4">
+                <span className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-cyan-300">
+                  <span className="h-2 w-2 rounded-full bg-cyan-400 animate-pulse" />
+                  Frontend Engineering
+                </span>
+                <span className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 font-mono text-[11px] text-slate-300">
+                  MERN Core
+                </span>
+              </div>
+
+              {/* Center Abstract Code Card */}
+              <div className="my-8 rounded-2xl border border-indigo-500/30 bg-dark-950/80 p-5 shadow-glow-indigo">
+                <div className="mb-3 flex items-center gap-2">
+                  <span className="h-2.5 w-2.5 rounded-full bg-red-400/80" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-yellow-400/80" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-green-400/80" />
+                  <span className="text-[10px] font-mono text-slate-400 ml-2">DeveloperPhilosophy.js</span>
+                </div>
+                <div className="space-y-1.5 font-mono text-xs text-slate-300">
+                  <p className="text-slate-400">// Clean, scalable, high-performance code</p>
+                  <p><span className="text-purple-400">const</span> <span className="text-cyan-300">passion</span> = <span className="text-emerald-300">"Interactive UX"</span>;</p>
+                  <p><span className="text-purple-400">const</span> <span className="text-cyan-300">quality</span> = <span className="text-emerald-300">"Zero Compromise"</span>;</p>
+                  <p><span className="text-purple-400">return</span> <span className="text-indigo-300">createDelightfulExperience()</span>;</p>
+                </div>
+              </div>
+
+              {/* Education & Internship Badges */}
+              <div className="space-y-3">
+                <div className="flex items-start gap-3.5 rounded-2xl border border-white/5 bg-white/[0.03] p-4 transition-colors hover:border-indigo-500/30">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-500/15 text-indigo-400 text-lg">
+                    <FaGraduationCap />
+                  </div>
+                  <div>
+                    <h4 className="font-display text-sm font-bold text-white">B.Sc. in Computer Science & Eng.</h4>
+                    <p className="text-xs text-slate-400">Uttara University — Running (2025)</p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3.5 rounded-2xl border border-white/5 bg-white/[0.03] p-4 transition-colors hover:border-cyan-500/30">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cyan-500/15 text-cyan-400 text-lg">
+                    <FaBriefcase />
+                  </div>
+                  <div>
+                    <h4 className="font-display text-sm font-bold text-white">Frontend Developer Intern</h4>
+                    <p className="text-xs text-slate-400">Hands-on experience converting Figma into clean, responsive web apps</p>
+                  </div>
+                </div>
+              </div>
+
+            </div>
           </div>
-        </main>
+
+          {/* Right Column: Bio Narrative & Core Highlights */}
+          <div className="lg:col-span-7 flex flex-col justify-between">
+            <div className="rounded-3xl border border-white/10 bg-dark-900/70 p-7 sm:p-9 backdrop-blur-xl shadow-glass">
+              
+              <h3 className="font-display text-2xl sm:text-3xl font-bold text-white mb-4">
+                Hi, I'm <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-indigo-400">Rita Akter Laboni</span>
+              </h3>
+
+              <div className="space-y-4 text-slate-300 text-base leading-relaxed">
+                <p>
+                  I am a passionate <strong className="text-white font-semibold">MERN Stack Developer</strong> currently pursuing my B.Sc. in Computer Science and Engineering at Uttara University. Having successfully completed a frontend development internship, I possess deep hands-on expertise turning complex UI/UX designs into responsive, blazing-fast web applications.
+                </p>
+                <p>
+                  My core technology arsenal encompasses <span className="text-cyan-300 font-medium">React.js</span>, <span className="text-cyan-300 font-medium">JavaScript (ES6+)</span>, <span className="text-cyan-300 font-medium">Tailwind CSS</span>, <span className="text-cyan-300 font-medium">Node.js</span>, <span className="text-cyan-300 font-medium">Express.js</span>, and <span className="text-cyan-300 font-medium">MongoDB</span>. I thrive on engineering clean, scalable code architectures and building digital interfaces that prioritize intuitive usability and client satisfaction.
+                </p>
+              </div>
+
+              {/* 4 Feature Cards */}
+              <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {highlights.map((item) => (
+                  <div
+                    key={item.title}
+                    className="rounded-2xl border border-white/5 bg-white/[0.02] p-4 transition-all duration-300 hover:border-indigo-500/40 hover:bg-white/[0.04] hover:-translate-y-1"
+                  >
+                    <div className="flex items-center gap-2 mb-1.5">
+                      <span className="h-1.5 w-1.5 rounded-full bg-cyan-400" />
+                      <h4 className="font-display text-sm font-bold text-white">{item.title}</h4>
+                    </div>
+                    <p className="text-xs text-slate-400 leading-relaxed">{item.desc}</p>
+                  </div>
+                ))}
+              </div>
+
+              {/* Mini CTA Row */}
+              <div className="mt-8 pt-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-4">
+                <div className="flex items-center gap-2 text-xs font-mono text-slate-400">
+                  <span className="text-cyan-400 font-bold">Location:</span>
+                  <span>Demra, Dhaka, Bangladesh</span>
+                </div>
+                <a
+                  href="#contact"
+                  className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-indigo-300 hover:text-cyan-300 transition-colors"
+                >
+                  <span>Let’s Build Something Together &rarr;</span>
+                </a>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+
+        {/* Animated Statistics Counter Section */}
+        <div ref={statsRef} className="mt-14 sm:mt-16 grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
+          {stats.map((stat, idx) => (
+            <div
+              key={stat.label}
+              className="group relative overflow-hidden rounded-2xl border border-white/10 bg-dark-900/60 p-6 text-center backdrop-blur-xl shadow-glass transition-all duration-300 hover:-translate-y-1.5 hover:border-indigo-500/40 hover:shadow-card-hover"
+            >
+              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-xl transition-transform duration-300 group-hover:scale-110">
+                {stat.icon}
+              </div>
+              <div className="font-display text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+                {counts[idx]}
+                <span className="text-cyan-400">{stat.suffix}</span>
+              </div>
+              <p className="mt-1 text-xs sm:text-sm font-medium text-slate-400">{stat.label}</p>
+            </div>
+          ))}
+        </div>
+
       </div>
     </section>
   );
