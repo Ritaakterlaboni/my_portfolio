@@ -164,7 +164,7 @@ export default function HeroSection() {
                       <img
                         src="/images/mylogo-removebg-preview.png"
                         alt="Rita Akter Laboni Logo"
-                        className="h-full w-full object-contain p-1"
+                        className="h-full w-full object-contain p-1 invert"
                       />
                     </div>
                     <div className="min-w-0">
