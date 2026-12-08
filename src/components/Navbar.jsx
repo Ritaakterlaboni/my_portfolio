@@ -55,7 +55,7 @@ export default function Navbar() {
     }
     const element = document.getElementById(id);
     if (element) {
-      const topOffset = 80;
+      const topOffset = document.querySelector('header > div').getBoundingClientRect().height + 29;
       const elementPosition = element.getBoundingClientRect().top;
       const offsetPosition = elementPosition + window.pageYOffset - topOffset;
       window.scrollTo({
@@ -69,8 +69,8 @@ export default function Navbar() {
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         isScrolled
-          ? 'glass-nav py-3.5 shadow-soft border-b border-white/10'
-          : 'bg-transparent py-5'
+          ? 'glass-nav py-3.5 shadow-soft border-b'
+          : 'bg-transparent py-5  border-transparent !important'
       }`}
     >
       <div className="mx-auto flex w-[min(1240px,92%)] items-center justify-between">
@@ -84,7 +84,7 @@ export default function Navbar() {
           className="group flex items-center gap-3"
           aria-label="Rita Akter Laboni Portfolio"
         >
-          <div className="relative flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600 p-[1.5px] shadow-glow-indigo transition-transform duration-300 group-hover:scale-105">
+          <div className="relative flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-2xl bg-transparent p-[1.5px] shadow-glow-indigo transition-transform duration-300 group-hover:scale-105">
             <div className="flex h-full w-full items-center justify-center rounded-[14px] bg-dark-950 font-display text-lg font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-indigo-300">
               R
             </div>

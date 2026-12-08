@@ -45,7 +45,7 @@ function HomePage() {
     const timer = setTimeout(() => {
       const element = document.getElementById(targetId);
       if (element) {
-        const topOffset = 80;
+        const topOffset = document.querySelector('header > div').getBoundingClientRect().height + 29;
         const elementPosition = element.getBoundingClientRect().top;
         const offsetPosition = elementPosition + window.pageYOffset - topOffset;
         window.scrollTo({

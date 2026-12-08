@@ -151,7 +151,7 @@ export default function ResumeSection() {
                   } ${isEven ? 'md:flex-row' : 'md:flex-row-reverse'}`}
                 >
                   {/* Content Card Side */}
-                  <div className="pl-10 md:pl-0 md:w-1/2 md:px-8 w-full min-w-0">
+                  <div className={`pl-10 md:pl-0 md:w-1/2 md:px-8 w-full min-w-0 ${!isEven ? 'md:translate-x-8' : ''}`}>
                     <article className="group relative overflow-hidden rounded-3xl border border-white/10 bg-dark-900/70 p-5 sm:p-7 backdrop-blur-xl shadow-glass transition-all duration-300 hover:-translate-y-2 hover:border-indigo-500/50 hover:shadow-card-hover">
                       
                       {/* Top Badges */}
