@@ -76,7 +76,7 @@ export default function ContactSection() {
   };
 
   return (
-    <section id="contact" className="relative py-24 sm:py-32 overflow-hidden">
+    <section id="contact" className="relative py-16 sm:py-32 overflow-hidden">
       {/* Background Glows */}
       <div className="absolute top-1/3 right-10 w-[450px] h-[450px] bg-cyan-600/10 blur-[140px] pointer-events-none rounded-full" />
       <div className="absolute bottom-10 left-10 w-[450px] h-[450px] bg-indigo-600/10 blur-[140px] pointer-events-none rounded-full" />
@@ -94,8 +94,8 @@ export default function ContactSection() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           
           {/* Left Column: Direct Contact Details Card */}
-          <div className="lg:col-span-5 space-y-6">
-            <div className="rounded-3xl border border-white/10 bg-dark-900/70 p-7 sm:p-8 backdrop-blur-xl shadow-glass">
+          <div className="lg:col-span-5 space-y-6 min-w-0">
+            <div className="rounded-3xl border border-white/10 bg-dark-900/70 p-5 sm:p-8 backdrop-blur-xl shadow-glass">
               <h3 className="font-display text-xl sm:text-2xl font-bold text-white mb-2">
                 Get in Touch Directly
               </h3>
@@ -106,16 +106,16 @@ export default function ContactSection() {
               {/* Contact Detail Rows */}
               <div className="space-y-4">
                 {/* Email Item */}
-                <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/5 bg-white/[0.03] p-4 transition-all hover:border-indigo-500/40">
-                  <div className="flex items-center gap-3.5">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-500/15 text-indigo-400 text-lg">
+                <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/5 bg-white/[0.03] p-3.5 sm:p-4 transition-all hover:border-indigo-500/40">
+                  <div className="flex items-center gap-3 sm:gap-3.5 min-w-0 flex-1">
+                    <div className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-500/15 text-indigo-400 text-base sm:text-lg">
                       <FaEnvelope />
                     </div>
-                    <div>
+                    <div className="min-w-0 flex-1">
                       <span className="text-[11px] font-mono uppercase tracking-wider text-slate-400">Email</span>
                       <a
                         href="mailto:ritaakterlaboni4@gmail.com"
-                        className="block text-xs sm:text-sm font-semibold text-white hover:text-cyan-300 transition-colors"
+                        className="block truncate text-xs sm:text-sm font-semibold text-white hover:text-cyan-300 transition-colors"
                       >
                         ritaakterlaboni4@gmail.com
                       </a>
@@ -125,7 +125,7 @@ export default function ContactSection() {
                     type="button"
                     onClick={handleCopyEmail}
                     title="Copy Email"
-                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-slate-400 transition-all hover:bg-white/10 hover:text-white"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-slate-400 transition-all hover:bg-white/10 hover:text-white"
                   >
                     {copiedEmail ? <FaCheck className="text-emerald-400 text-xs" /> : <FaCopy className="text-xs" />}
                   </button>
@@ -200,8 +200,8 @@ export default function ContactSection() {
           </div>
 
           {/* Right Column: Premium Contact Form */}
-          <div className="lg:col-span-7">
-            <div className="rounded-3xl border border-white/10 bg-dark-900/70 p-7 sm:p-9 backdrop-blur-xl shadow-glass">
+          <div className="lg:col-span-7 min-w-0">
+            <div className="rounded-3xl border border-white/10 bg-dark-900/70 p-5 sm:p-9 backdrop-blur-xl shadow-glass">
               <h3 className="font-display text-xl sm:text-2xl font-bold text-white mb-2">
                 Send a Direct Message
               </h3>

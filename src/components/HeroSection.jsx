@@ -3,10 +3,10 @@ import { SiReact, SiTailwindcss, SiNodedotjs, SiMongodb } from 'react-icons/si';
 import TypewriterEffect from './TypewriterEffect';
 
 const roles = [
-  'MERN Stack Developer.',
-  'Frontend Engineer.',
-  'React.js Specialist.',
-  'UI/UX Designer.',
+  'MERN Stack Developer',
+  'Frontend Engineer',
+  'React.js Specialist',
+  'UI/UX Craftsman',
 ];
 
 export default function HeroSection() {
@@ -24,9 +24,9 @@ export default function HeroSection() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
           
           {/* Left Column: Intro Content */}
-          <div className="lg:col-span-7 flex flex-col items-start">
+          <div className="lg:col-span-7 flex flex-col items-start min-w-0">
             {/* Availability Pill */}
-            <div className="inline-flex items-center gap-2.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-4 py-1.5 text-xs font-semibold text-emerald-300 shadow-[0_0_20px_rgba(16,185,129,0.2)] mb-6 backdrop-blur-md">
+            <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 sm:px-4 py-1.5 text-[11px] sm:text-xs font-semibold text-emerald-300 shadow-[0_0_20px_rgba(16,185,129,0.2)] mb-5 sm:mb-6 backdrop-blur-md">
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
@@ -46,7 +46,7 @@ export default function HeroSection() {
             </h1>
 
             {/* Dynamic Typewriter Heading with Zero Layout Shift */}
-            <div className="flex flex-wrap items-baseline gap-x-2.5 text-lg sm:text-2xl lg:text-3xl font-semibold text-slate-300 min-h-[44px]">
+            <div className="flex max-w-full flex-wrap items-baseline gap-x-2 sm:gap-x-2.5 text-base sm:text-2xl lg:text-3xl font-semibold text-slate-300 min-h-[40px] sm:min-h-[44px]">
               <span className="text-slate-400 shrink-0">Creative</span>
               <TypewriterEffect
                 roles={roles}
@@ -64,10 +64,10 @@ export default function HeroSection() {
             </p>
 
             {/* Action Buttons */}
-            <div className="mt-8 flex flex-wrap items-center gap-4">
+            <div className="mt-7 sm:mt-8 flex flex-wrap items-center gap-3 sm:gap-4 w-full sm:w-auto">
               <a
                 href="#portfolio"
-                className="group inline-flex items-center gap-2.5 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 px-7 py-3.5 text-sm font-semibold text-white shadow-glow-indigo transition-all duration-300 hover:scale-105 hover:from-blue-500 hover:to-purple-500 active:scale-95"
+                className="group inline-flex items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 px-5 sm:px-7 py-3 sm:py-3.5 text-xs sm:text-sm font-semibold text-white shadow-glow-indigo transition-all duration-300 hover:scale-105 hover:from-blue-500 hover:to-purple-500 active:scale-95"
               >
                 <span>View Selected Works</span>
                 <FaArrowRight className="text-xs transition-transform duration-300 group-hover:translate-x-1" />
@@ -75,7 +75,7 @@ export default function HeroSection() {
 
               <a
                 href="#contact"
-                className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-6 py-3.5 text-sm font-semibold text-slate-200 backdrop-blur-md transition-all duration-300 hover:bg-white/10 hover:border-white/30 hover:text-white"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-5 sm:px-6 py-3 sm:py-3.5 text-xs sm:text-sm font-semibold text-slate-200 backdrop-blur-md transition-all duration-300 hover:bg-white/10 hover:border-white/30 hover:text-white"
               >
                 <span>Get in Touch</span>
               </a>
@@ -122,7 +122,7 @@ export default function HeroSection() {
               </div>
 
               {/* Quick Tech Pill Stack */}
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-dark-900/80 px-2.5 py-1 text-xs text-slate-300">
                   <SiReact className="text-[#61dafb]" /> React
                 </span>
@@ -137,49 +137,49 @@ export default function HeroSection() {
           </div>
 
           {/* Right Column: Creative Interactive Developer Studio Showcase */}
-          <div className="lg:col-span-5 relative flex justify-center">
+          <div className="lg:col-span-5 relative flex justify-center min-w-0">
             {/* Glowing Backdrop Frame */}
             <div className="relative w-full max-w-[460px]">
               
               {/* Outer Glass Card */}
-              <div className="relative rounded-3xl border border-white/15 bg-gradient-to-b from-dark-850/90 to-dark-950/95 p-6 backdrop-blur-2xl shadow-glass">
+              <div className="relative rounded-3xl border border-white/15 bg-gradient-to-b from-dark-850/90 to-dark-950/95 p-4 sm:p-6 backdrop-blur-2xl shadow-glass">
                 
                 {/* Window Header */}
-                <div className="flex items-center justify-between border-b border-white/10 pb-4 mb-5">
-                  <div className="flex items-center gap-2">
-                    <span className="h-3 w-3 rounded-full bg-rose-500/80" />
-                    <span className="h-3 w-3 rounded-full bg-amber-500/80" />
-                    <span className="h-3 w-3 rounded-full bg-emerald-500/80" />
-                    <span className="ml-2 font-mono text-[11px] text-slate-400">rita-developer-profile.tsx</span>
+                <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-3.5 sm:pb-4 mb-4 sm:mb-5">
+                  <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                    <span className="h-2.5 w-2.5 sm:h-3 sm:w-3 shrink-0 rounded-full bg-rose-500/80" />
+                    <span className="h-2.5 w-2.5 sm:h-3 sm:w-3 shrink-0 rounded-full bg-amber-500/80" />
+                    <span className="h-2.5 w-2.5 sm:h-3 sm:w-3 shrink-0 rounded-full bg-emerald-500/80" />
+                    <span className="ml-1.5 sm:ml-2 truncate font-mono text-[10px] sm:text-[11px] text-slate-400">rita-developer-profile.tsx</span>
                   </div>
-                  <span className="rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-indigo-300">
+                  <span className="shrink-0 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2 sm:px-2.5 py-0.5 font-mono text-[10px] font-semibold text-indigo-300">
                     v2.5.0
                   </span>
                 </div>
 
                 {/* Profile Visual Banner */}
-                <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-indigo-950/60 via-dark-900 to-purple-950/60 p-5 mb-5">
-                  <div className="flex items-center gap-4">
-                    <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl border-2 border-indigo-400/50 bg-dark-950 shadow-glow-indigo">
+                <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-indigo-950/60 via-dark-900 to-purple-950/60 p-4 sm:p-5 mb-4 sm:mb-5">
+                  <div className="flex items-center gap-3 sm:gap-4">
+                    <div className="relative h-16 w-16 sm:h-20 sm:w-20 shrink-0 overflow-hidden rounded-2xl border-2 border-indigo-400/50 bg-dark-950 shadow-glow-indigo">
                       <img
                         src="/images/mylogo-removebg-preview.png"
                         alt="Rita Akter Laboni Logo"
                         className="h-full w-full object-contain p-1"
                       />
                     </div>
-                    <div>
-                      <h2 className="font-display text-lg font-bold text-white">Rita Akter Laboni</h2>
-                      <p className="text-xs text-slate-300 mt-0.5">B.Sc. in Computer Science & Eng.</p>
-                      <div className="mt-2 flex items-center gap-1.5 text-[11px] font-mono text-cyan-300">
-                        <FaCode className="text-indigo-400" />
-                        <span>Frontend & MERN Engineer</span>
+                    <div className="min-w-0">
+                      <h2 className="font-display text-base sm:text-lg font-bold text-white truncate">Rita Akter Laboni</h2>
+                      <p className="text-[11px] sm:text-xs text-slate-300 mt-0.5">B.Sc. in Computer Science & Eng.</p>
+                      <div className="mt-2 flex items-center gap-1.5 text-[10px] sm:text-[11px] font-mono text-cyan-300">
+                        <FaCode className="shrink-0 text-indigo-400" />
+                        <span className="truncate">Frontend & MERN Engineer</span>
                       </div>
                     </div>
                   </div>
                 </div>
 
                 {/* Simulated Code Snippet */}
-                <div className="rounded-xl border border-white/5 bg-dark-950/90 p-4 font-mono text-xs leading-relaxed shadow-inner">
+                <div className="overflow-x-auto rounded-xl border border-white/5 bg-dark-950/90 p-3.5 sm:p-4 font-mono text-[11px] sm:text-xs leading-relaxed shadow-inner">
                   <div className="text-slate-400">
                     <span className="text-purple-400">const</span> developer = {'{'}
                   </div>
@@ -212,11 +212,11 @@ export default function HeroSection() {
               </div>
 
               {/* Decorative Floating Tech Badges */}
-              <div className="absolute -top-5 -right-4 rounded-2xl border border-indigo-500/40 bg-dark-900/90 p-3 shadow-glow-indigo backdrop-blur-xl animate-float-slow">
-                <SiReact className="text-2xl text-[#61dafb]" />
+              <div className="absolute -top-4 right-2 sm:-top-5 sm:-right-4 rounded-2xl border border-indigo-500/40 bg-dark-900/90 p-2.5 sm:p-3 shadow-glow-indigo backdrop-blur-xl animate-float-slow">
+                <SiReact className="text-xl sm:text-2xl text-[#61dafb]" />
               </div>
-              <div className="absolute -bottom-4 -left-4 rounded-2xl border border-purple-500/40 bg-dark-900/90 p-3 shadow-glow-purple backdrop-blur-xl animate-float-reverse">
-                <SiMongodb className="text-2xl text-[#47a248]" />
+              <div className="absolute -bottom-4 left-2 sm:-left-4 rounded-2xl border border-purple-500/40 bg-dark-900/90 p-2.5 sm:p-3 shadow-glow-purple backdrop-blur-xl animate-float-reverse">
+                <SiMongodb className="text-xl sm:text-2xl text-[#47a248]" />
               </div>
 
             </div>

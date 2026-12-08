@@ -163,7 +163,7 @@ export default function PortfolioSection() {
   };
 
   return (
-    <section id="portfolio" className="relative py-24 sm:py-32 overflow-hidden">
+    <section id="portfolio" className="relative py-16 sm:py-32 overflow-hidden">
       {/* Background Ambient Glows */}
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-indigo-600/10 blur-[140px] pointer-events-none rounded-full" />
       <div className="absolute bottom-10 right-10 w-[400px] h-[300px] bg-cyan-500/10 blur-[130px] pointer-events-none rounded-full" />
@@ -272,20 +272,20 @@ export default function PortfolioSection() {
         )}
 
         {/* Bottom CTA Card */}
-        <div className="mt-16 sm:mt-20 rounded-3xl border border-indigo-500/20 bg-gradient-to-r from-indigo-950/40 via-dark-900/80 to-purple-950/40 p-8 sm:p-10 backdrop-blur-xl shadow-glass flex flex-col md:flex-row items-center justify-between gap-6">
-          <div>
+        <div className="mt-12 sm:mt-20 rounded-3xl border border-indigo-500/20 bg-gradient-to-r from-indigo-950/40 via-dark-900/80 to-purple-950/40 p-6 sm:p-10 backdrop-blur-xl shadow-glass flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div className="min-w-0">
             <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-cyan-400">
               <span className="h-2 w-2 rounded-full bg-cyan-400 animate-pulse" />
               Open for Collaboration
             </span>
-            <h3 className="mt-2 font-display text-2xl sm:text-3xl font-bold text-white">
+            <h3 className="mt-2 font-display text-xl sm:text-3xl font-bold text-white">
               Have a project in mind or need a frontend specialist?
             </h3>
             <p className="mt-2 text-sm sm:text-base text-slate-300 max-w-xl">
               I can build high-performance React web applications, custom UI components, and pixel-perfect responsive layouts tailored to your goals.
             </p>
           </div>
-          <div className="flex shrink-0 flex-wrap gap-3">
+          <div className="flex w-full md:w-auto shrink-0 flex-wrap gap-3">
             <a
               href="#contact"
               className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-3.5 text-sm font-semibold text-white shadow-glow-indigo transition-all duration-300 hover:scale-105 hover:from-blue-500 hover:to-indigo-500 active:scale-95"
@@ -389,8 +389,8 @@ function ProjectCard({ project }) {
           </div>
         </div>
 
-        {/* Touch-Friendly Persistent Mobile Action Bar */}
-        <div className="mt-4 flex sm:hidden items-center justify-between gap-2 pt-3 border-t border-white/5">
+        {/* Touch-Friendly Persistent Mobile & Tablet Action Bar */}
+        <div className="mt-4 flex lg:hidden items-center justify-between gap-2 pt-3 border-t border-white/5">
           {project.githubUrl && (
             <a
               href={project.githubUrl}

@@ -62,7 +62,7 @@ const services = [
 
 export default function ServicesSection() {
   return (
-    <section id="services" className="relative py-24 sm:py-32 overflow-hidden">
+    <section id="services" className="relative py-16 sm:py-32 overflow-hidden">
       {/* Background Glows */}
       <div className="absolute top-1/4 left-10 w-[450px] h-[450px] bg-purple-600/10 blur-[140px] pointer-events-none rounded-full" />
       <div className="absolute bottom-10 right-10 w-[450px] h-[450px] bg-blue-600/10 blur-[140px] pointer-events-none rounded-full" />
@@ -78,11 +78,11 @@ export default function ServicesSection() {
         />
 
         {/* Services Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-8">
           {services.map((service, index) => (
             <article
               key={service.title}
-              className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-white/10 bg-dark-900/70 p-7 sm:p-8 backdrop-blur-xl shadow-glass transition-all duration-500 hover:-translate-y-2.5 hover:border-indigo-500/50 hover:shadow-card-hover"
+              className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-white/10 bg-dark-900/70 p-6 sm:p-8 backdrop-blur-xl shadow-glass transition-all duration-500 hover:-translate-y-2.5 hover:border-indigo-500/50 hover:shadow-card-hover"
             >
               {/* Subtle Card Ambient Background Gradient */}
               <div

@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { Routes, Route, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import HeroSection from './components/HeroSection';
 import AboutSection from './components/AboutSection';
@@ -8,8 +9,11 @@ import ResumeSection from './components/ResumeSection';
 import PortfolioSection from './components/PortfolioSection';
 import ContactSection from './components/ContactSection';
 import Footer from './components/Footer';
+import AuthSlider from './components/AuthSlider';
 
-export default function App() {
+function HomePage() {
+  const location = useLocation();
+
   /* ───── Scroll-reveal Intersection Observer ───── */
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -32,6 +36,27 @@ export default function App() {
 
     return () => observer.disconnect();
   }, []);
+
+  /* ───── Handle section scroll when returning from /login or /signup ───── */
+  useEffect(() => {
+    const targetId = location.state?.scrollTo;
+    if (!targetId) return;
+
+    const timer = setTimeout(() => {
+      const element = document.getElementById(targetId);
+      if (element) {
+        const topOffset = 80;
+        const elementPosition = element.getBoundingClientRect().top;
+        const offsetPosition = elementPosition + window.pageYOffset - topOffset;
+        window.scrollTo({
+          top: offsetPosition,
+          behavior: 'smooth',
+        });
+      }
+    }, 60);
+
+    return () => clearTimeout(timer);
+  }, [location.state]);
 
   return (
     <div className="relative min-h-screen bg-[#050713] text-slate-100 selection:bg-indigo-500/30 selection:text-cyan-200 overflow-x-hidden">
@@ -56,5 +81,16 @@ export default function App() {
       {/* Footer */}
       <Footer />
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<HomePage />} />
+      <Route path="/login" element={<AuthSlider />} />
+      <Route path="/signup" element={<AuthSlider />} />
+      <Route path="*" element={<HomePage />} />
+    </Routes>
   );
 }

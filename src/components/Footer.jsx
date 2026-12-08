@@ -33,7 +33,7 @@ export default function Footer() {
 
           {/* Quick Nav Anchor Links */}
           <nav aria-label="Footer Navigation">
-            <ul className="flex flex-wrap items-center justify-center gap-6 text-xs sm:text-sm font-medium text-slate-400">
+            <ul className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 text-xs sm:text-sm font-medium text-slate-400">
               {['Home', 'About', 'Skills', 'Services', 'Resume', 'Portfolio', 'Contact'].map((item) => (
                 <li key={item}>
                   <a
@@ -98,7 +98,7 @@ export default function Footer() {
         </div>
 
         {/* Bottom Copyright & Credit */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left text-xs text-slate-400">
           <p>
             &copy; {new Date().getFullYear()} Rita Akter Laboni. All rights reserved.
           </p>

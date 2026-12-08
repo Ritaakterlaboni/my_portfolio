@@ -172,7 +172,7 @@ export default function SkillsSection() {
     : allSkills.filter((s) => s.category === activeCategory);
 
   return (
-    <section id="skills" className="relative py-24 sm:py-32 overflow-hidden">
+    <section id="skills" className="relative py-16 sm:py-32 overflow-hidden">
       {/* Background Subtle Gradient */}
       <div className="absolute top-1/3 right-10 w-[500px] h-[400px] bg-indigo-600/10 blur-[140px] pointer-events-none rounded-full" />
       <div className="absolute bottom-10 left-10 w-[400px] h-[350px] bg-cyan-600/10 blur-[140px] pointer-events-none rounded-full" />
@@ -205,7 +205,7 @@ export default function SkillsSection() {
         </div>
 
         {/* Category Filter Tabs */}
-        <div className="mb-10 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+        <div className="mb-8 sm:mb-10 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
           {skillCategories.map((cat) => {
             const isActive = activeCategory === cat.id;
             return (
@@ -213,7 +213,7 @@ export default function SkillsSection() {
                 key={cat.id}
                 type="button"
                 onClick={() => setActiveCategory(cat.id)}
-                className={`flex items-center gap-2 rounded-full px-5 py-2.5 text-xs sm:text-sm font-semibold transition-all duration-300 ${
+                className={`flex items-center gap-2 rounded-full px-4 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold transition-all duration-300 ${
                   isActive
                     ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-glow-indigo scale-105'
                     : 'border border-white/10 bg-dark-900/80 text-slate-400 hover:border-indigo-500/30 hover:text-white'

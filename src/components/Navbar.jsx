@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { FaGithub, FaLinkedinIn, FaFacebookF, FaBars, FaTimes, FaArrowRight } from 'react-icons/fa';
 
 const navItems = [
@@ -15,10 +16,18 @@ export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
+  const location = useLocation();
+  const navigate = useNavigate();
+  const isAuthRoute = location.pathname === '/login' || location.pathname === '/signup';
 
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
+
+      if (location.pathname !== '/') {
+        setActiveSection('');
+        return;
+      }
 
       // Detect active section on scroll
       const sections = navItems.map((item) => document.getElementById(item.id));
@@ -33,12 +42,17 @@ export default function Navbar() {
       }
     };
 
+    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  }, [location.pathname]);
 
   const scrollTo = (id) => {
     setIsMobileMenuOpen(false);
+    if (location.pathname !== '/') {
+      navigate('/', { state: { scrollTo: id } });
+      return;
+    }
     const element = document.getElementById(id);
     if (element) {
       const topOffset = 80;
@@ -88,7 +102,7 @@ export default function Navbar() {
 
         {/* Desktop Navigation Links */}
         <nav className="hidden lg:block">
-          <ul className="flex items-center gap-1 rounded-full border border-white/10 bg-dark-900/60 p-1.5 backdrop-blur-xl shadow-glass">
+          <ul className="flex items-center gap-0.5 xl:gap-1 rounded-full border border-white/10 bg-dark-900/60 p-1.5 backdrop-blur-xl shadow-glass">
             {navItems.map((item) => {
               const isActive = activeSection === item.id;
               return (
@@ -96,7 +110,7 @@ export default function Navbar() {
                   <button
                     type="button"
                     onClick={() => scrollTo(item.id)}
-                    className={`relative rounded-full px-4 py-2 text-xs font-semibold tracking-wide transition-all duration-300 ${
+                    className={`relative rounded-full px-3 xl:px-4 py-2 text-xs font-semibold tracking-wide transition-all duration-300 ${
                       isActive
                         ? 'text-white'
                         : 'text-slate-400 hover:text-slate-100'
@@ -110,6 +124,22 @@ export default function Navbar() {
                 </li>
               );
             })}
+            <li>
+              <Link
+                to="/login"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className={`relative block rounded-full px-3 xl:px-4 py-2 text-xs font-semibold tracking-wide transition-all duration-300 ${
+                  isAuthRoute
+                    ? 'text-white'
+                    : 'text-slate-400 hover:text-slate-100'
+                }`}
+              >
+                {isAuthRoute && (
+                  <span className="absolute inset-0 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 shadow-glow-indigo -z-10" />
+                )}
+                Login
+              </Link>
+            </li>
           </ul>
         </nav>
 
@@ -159,8 +189,8 @@ export default function Navbar() {
 
       {/* Mobile Drawer Menu */}
       <div
-        className={`lg:hidden transition-all duration-300 overflow-hidden ${
-          isMobileMenuOpen ? 'max-h-[500px] border-b border-white/10 bg-dark-950/95 backdrop-blur-2xl shadow-elevated' : 'max-h-0'
+        className={`lg:hidden transition-all duration-300 ${
+          isMobileMenuOpen ? 'max-h-[85vh] overflow-y-auto border-b border-white/10 bg-dark-950/95 backdrop-blur-2xl shadow-elevated' : 'max-h-0 overflow-hidden'
         }`}
       >
         <div className="mx-auto w-[min(1240px,92%)] py-5">
@@ -184,9 +214,23 @@ export default function Navbar() {
                 </li>
               );
             })}
+            <li>
+              <Link
+                to="/login"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className={`flex w-full items-center justify-between rounded-xl px-4 py-3 text-sm font-medium transition-all ${
+                  isAuthRoute
+                    ? 'bg-gradient-to-r from-blue-600/20 to-indigo-600/20 text-cyan-300 border border-indigo-500/30 font-semibold'
+                    : 'text-slate-300 hover:bg-white/5 hover:text-white'
+                }`}
+              >
+                <span>Login</span>
+                {isAuthRoute && <span className="h-2 w-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#22d3ee]" />}
+              </Link>
+            </li>
           </ul>
 
-          <div className="mt-5 pt-4 border-t border-white/10 flex items-center justify-between gap-3">
+          <div className="mt-5 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <a
                 href="https://github.com/Ritaakterlaboni/"

@@ -77,7 +77,7 @@ export default function ResumeSection() {
   }, []);
 
   return (
-    <section id="resume" className="relative py-24 sm:py-32 overflow-hidden">
+    <section id="resume" className="relative py-16 sm:py-32 overflow-hidden">
       {/* Background Glows */}
       <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[600px] h-[350px] bg-indigo-600/10 blur-[150px] pointer-events-none rounded-full" />
 
@@ -92,12 +92,12 @@ export default function ResumeSection() {
         />
 
         {/* Tab Filters */}
-        <div className="mb-12 flex items-center justify-center gap-2">
-          <div className="inline-flex rounded-full border border-white/10 bg-dark-900/80 p-1.5 backdrop-blur-xl shadow-glass">
+        <div className="mb-10 sm:mb-12 flex items-center justify-center gap-2">
+          <div className="flex flex-wrap justify-center gap-1 sm:inline-flex rounded-2xl sm:rounded-full border border-white/10 bg-dark-900/80 p-1.5 backdrop-blur-xl shadow-glass">
             <button
               type="button"
               onClick={() => setActiveTab('all')}
-              className={`rounded-full px-5 py-2 text-xs sm:text-sm font-semibold transition-all ${
+              className={`rounded-full px-3.5 sm:px-5 py-2 text-xs sm:text-sm font-semibold transition-all ${
                 activeTab === 'all'
                   ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-glow-indigo'
                   : 'text-slate-400 hover:text-white'
@@ -108,7 +108,7 @@ export default function ResumeSection() {
             <button
               type="button"
               onClick={() => setActiveTab('experience')}
-              className={`flex items-center gap-1.5 rounded-full px-5 py-2 text-xs sm:text-sm font-semibold transition-all ${
+              className={`flex items-center gap-1.5 rounded-full px-3.5 sm:px-5 py-2 text-xs sm:text-sm font-semibold transition-all ${
                 activeTab === 'experience'
                   ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-glow-indigo'
                   : 'text-slate-400 hover:text-white'
@@ -120,7 +120,7 @@ export default function ResumeSection() {
             <button
               type="button"
               onClick={() => setActiveTab('education')}
-              className={`flex items-center gap-1.5 rounded-full px-5 py-2 text-xs sm:text-sm font-semibold transition-all ${
+              className={`flex items-center gap-1.5 rounded-full px-3.5 sm:px-5 py-2 text-xs sm:text-sm font-semibold transition-all ${
                 activeTab === 'education'
                   ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-glow-indigo'
                   : 'text-slate-400 hover:text-white'
@@ -151,8 +151,8 @@ export default function ResumeSection() {
                   } ${isEven ? 'md:flex-row' : 'md:flex-row-reverse'}`}
                 >
                   {/* Content Card Side */}
-                  <div className="ml-10 md:ml-0 md:w-1/2 md:px-8 w-full">
-                    <article className="group relative overflow-hidden rounded-3xl border border-white/10 bg-dark-900/70 p-6 sm:p-7 backdrop-blur-xl shadow-glass transition-all duration-300 hover:-translate-y-2 hover:border-indigo-500/50 hover:shadow-card-hover">
+                  <div className="pl-10 md:pl-0 md:w-1/2 md:px-8 w-full min-w-0">
+                    <article className="group relative overflow-hidden rounded-3xl border border-white/10 bg-dark-900/70 p-5 sm:p-7 backdrop-blur-xl shadow-glass transition-all duration-300 hover:-translate-y-2 hover:border-indigo-500/50 hover:shadow-card-hover">
                       
                       {/* Top Badges */}
                       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">

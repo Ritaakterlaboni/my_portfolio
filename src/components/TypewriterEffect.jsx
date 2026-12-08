@@ -101,7 +101,7 @@ function TypewriterEffect({
 
   return (
     <span
-      className={`relative inline-flex items-center align-baseline ${className}`}
+      className={`relative inline-flex max-w-full items-center align-baseline ${className}`}
       aria-label={`Role: ${roles[roleIndex]}`}
     >
       {/* 

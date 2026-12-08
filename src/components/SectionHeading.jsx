@@ -7,15 +7,15 @@ export default function SectionHeading({
   className = '',
 }) {
   return (
-    <div className={`mb-12 sm:mb-16 ${center ? 'text-center' : 'text-left'} ${className}`}>
+    <div className={`mb-10 sm:mb-16 ${center ? 'text-center' : 'text-left'} ${className}`}>
       {eyebrow && (
-        <div className="inline-flex items-center gap-2.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-cyan-300 shadow-[0_0_20px_rgba(99,102,241,0.2)] mb-4 backdrop-blur-md">
+        <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3.5 sm:px-4 py-1.5 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.18em] sm:tracking-[0.2em] text-cyan-300 shadow-[0_0_20px_rgba(99,102,241,0.2)] mb-4 backdrop-blur-md">
           <span className="h-1.5 w-1.5 rounded-full bg-cyan-400 animate-pulse" />
           <span>{eyebrow}</span>
         </div>
       )}
       
-      <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-[1.15]">
+      <h2 className="font-display text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-[1.15]">
         {title}{' '}
         {highlight && (
           <span className="bg-gradient-to-r from-cyan-400 via-indigo-400 to-purple-400 bg-clip-text text-transparent">

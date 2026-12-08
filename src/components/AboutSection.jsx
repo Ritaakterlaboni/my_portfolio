@@ -69,7 +69,7 @@ export default function AboutSection() {
   }, []);
 
   return (
-    <section id="about" className="relative py-24 sm:py-32 overflow-hidden">
+    <section id="about" className="relative py-16 sm:py-32 overflow-hidden">
       {/* Background Subtle Mesh */}
       <div className="absolute top-1/2 left-0 w-[450px] h-[450px] bg-blue-600/10 blur-[130px] pointer-events-none rounded-full" />
       <div className="absolute bottom-0 right-0 w-[450px] h-[450px] bg-purple-600/10 blur-[130px] pointer-events-none rounded-full" />
@@ -88,11 +88,11 @@ export default function AboutSection() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
           
           {/* Left Column: Interactive Visual Showcase */}
-          <div className="lg:col-span-5 flex flex-col justify-between">
-            <div className="relative h-full overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b from-dark-850/80 to-dark-900/90 p-7 backdrop-blur-xl shadow-glass flex flex-col justify-between">
+          <div className="lg:col-span-5 flex flex-col justify-between min-w-0">
+            <div className="relative h-full overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b from-dark-850/80 to-dark-900/90 p-5 sm:p-7 backdrop-blur-xl shadow-glass flex flex-col justify-between">
               
               {/* Top Accent Pill */}
-              <div className="flex items-center justify-between border-b border-white/10 pb-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-4">
                 <span className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-cyan-300">
                   <span className="h-2 w-2 rounded-full bg-cyan-400 animate-pulse" />
                   Frontend Engineering
@@ -103,14 +103,14 @@ export default function AboutSection() {
               </div>
 
               {/* Center Abstract Code Card */}
-              <div className="my-8 rounded-2xl border border-indigo-500/30 bg-dark-950/80 p-5 shadow-glow-indigo">
+              <div className="my-6 sm:my-8 overflow-x-auto rounded-2xl border border-indigo-500/30 bg-dark-950/80 p-4 sm:p-5 shadow-glow-indigo">
                 <div className="mb-3 flex items-center gap-2">
                   <span className="h-2.5 w-2.5 rounded-full bg-red-400/80" />
                   <span className="h-2.5 w-2.5 rounded-full bg-yellow-400/80" />
                   <span className="h-2.5 w-2.5 rounded-full bg-green-400/80" />
                   <span className="text-[10px] font-mono text-slate-400 ml-2">DeveloperPhilosophy.js</span>
                 </div>
-                <div className="space-y-1.5 font-mono text-xs text-slate-300">
+                <div className="space-y-1.5 font-mono text-[11px] sm:text-xs text-slate-300">
                   <p className="text-slate-400">// Clean, scalable, high-performance code</p>
                   <p><span className="text-purple-400">const</span> <span className="text-cyan-300">passion</span> = <span className="text-emerald-300">"Interactive UX"</span>;</p>
                   <p><span className="text-purple-400">const</span> <span className="text-cyan-300">quality</span> = <span className="text-emerald-300">"Zero Compromise"</span>;</p>
@@ -145,14 +145,14 @@ export default function AboutSection() {
           </div>
 
           {/* Right Column: Bio Narrative & Core Highlights */}
-          <div className="lg:col-span-7 flex flex-col justify-between">
-            <div className="rounded-3xl border border-white/10 bg-dark-900/70 p-7 sm:p-9 backdrop-blur-xl shadow-glass">
+          <div className="lg:col-span-7 flex flex-col justify-between min-w-0">
+            <div className="rounded-3xl border border-white/10 bg-dark-900/70 p-5 sm:p-9 backdrop-blur-xl shadow-glass">
               
               <h3 className="font-display text-2xl sm:text-3xl font-bold text-white mb-4">
                 Hi, I'm <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-indigo-400">Rita Akter Laboni</span>
               </h3>
 
-              <div className="space-y-4 text-slate-300 text-base leading-relaxed">
+              <div className="space-y-4 text-slate-300 text-sm sm:text-base leading-relaxed">
                 <p>
                   I am a passionate <strong className="text-white font-semibold">MERN Stack Developer</strong> currently pursuing my B.Sc. in Computer Science and Engineering at Uttara University. Having successfully completed a frontend development internship, I possess deep hands-on expertise turning complex UI/UX designs into responsive, blazing-fast web applications.
                 </p>
@@ -197,20 +197,20 @@ export default function AboutSection() {
         </div>
 
         {/* Animated Statistics Counter Section */}
-        <div ref={statsRef} className="mt-14 sm:mt-16 grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
+        <div ref={statsRef} className="mt-12 sm:mt-16 grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
           {stats.map((stat, idx) => (
             <div
               key={stat.label}
-              className="group relative overflow-hidden rounded-2xl border border-white/10 bg-dark-900/60 p-6 text-center backdrop-blur-xl shadow-glass transition-all duration-300 hover:-translate-y-1.5 hover:border-indigo-500/40 hover:shadow-card-hover"
+              className="group relative overflow-hidden rounded-2xl border border-white/10 bg-dark-900/60 p-4 sm:p-6 text-center backdrop-blur-xl shadow-glass transition-all duration-300 hover:-translate-y-1.5 hover:border-indigo-500/40 hover:shadow-card-hover"
             >
-              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-xl transition-transform duration-300 group-hover:scale-110">
+              <div className="mx-auto mb-3 flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-lg sm:text-xl transition-transform duration-300 group-hover:scale-110">
                 {stat.icon}
               </div>
-              <div className="font-display text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+              <div className="font-display text-2xl sm:text-3xl md:text-4xl font-extrabold text-white tracking-tight">
                 {counts[idx]}
                 <span className="text-cyan-400">{stat.suffix}</span>
               </div>
-              <p className="mt-1 text-xs sm:text-sm font-medium text-slate-400">{stat.label}</p>
+              <p className="mt-1 text-[11px] sm:text-sm font-medium text-slate-400">{stat.label}</p>
             </div>
           ))}
         </div>
