@@ -88,7 +88,7 @@ export default function AboutSection() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
           
           {/* Left Column: Interactive Visual Showcase */}
-          <div className="lg:col-span-5 flex flex-col justify-between min-w-0">
+          <div className="about-left-showcase lg:col-span-5 flex flex-col justify-between min-w-0">
             <div className="relative h-full overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b from-dark-850/80 to-dark-900/90 p-5 sm:p-7 backdrop-blur-xl shadow-glass flex flex-col justify-between">
               
               {/* Top Accent Pill */}

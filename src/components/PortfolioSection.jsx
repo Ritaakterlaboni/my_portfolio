@@ -132,7 +132,7 @@ export default function PortfolioSection() {
     speed: 600,
     slidesToShow: Math.min(3, filteredProjects.length),
     slidesToScroll: 1,
-    autoplay: true,
+    autoplay: false,
     autoplaySpeed: 4500,
     pauseOnHover: true,
     arrows: true,
@@ -272,13 +272,13 @@ export default function PortfolioSection() {
         )}
 
         {/* Bottom CTA Card */}
-        <div className="mt-12 sm:mt-20 rounded-3xl border border-indigo-500/20 bg-gradient-to-r from-indigo-950/40 via-dark-900/80 to-purple-950/40 p-6 sm:p-10 backdrop-blur-xl shadow-glass flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div className="collaboration-cta mt-12 sm:mt-20 rounded-3xl border border-indigo-500/20 bg-gradient-to-r from-indigo-950/40 via-dark-900/80 to-purple-950/40 p-6 sm:p-10 backdrop-blur-xl shadow-glass flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="min-w-0">
             <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-cyan-400">
               <span className="h-2 w-2 rounded-full bg-cyan-400 animate-pulse" />
               Open for Collaboration
             </span>
-            <h3 className="mt-2 font-display text-xl sm:text-3xl font-bold text-white">
+            <h3 className="collaboration-title mt-2 font-display text-xl sm:text-3xl font-bold text-white">
               Have a project in mind or need a frontend specialist?
             </h3>
             <p className="mt-2 text-sm sm:text-base text-slate-300 max-w-xl">
@@ -311,7 +311,7 @@ export default function PortfolioSection() {
 // ───── Dedicated Project Card Component ─────
 function ProjectCard({ project }) {
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-dark-900/70 backdrop-blur-xl shadow-glass transition-all duration-500 hover:-translate-y-2.5 hover:border-indigo-500/40 hover:shadow-card-hover">
+    <article className="project-card group relative flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-dark-900/70 backdrop-blur-xl shadow-glass">
       {/* 1. Project Screenshot at Top with Hover Overlay */}
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-dark-950">
         <img

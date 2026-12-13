@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { FaGithub, FaLinkedinIn, FaFacebookF, FaBars, FaTimes, FaArrowRight } from 'react-icons/fa';
+import { FaFacebookF, FaBars, FaTimes, FaArrowRight } from 'react-icons/fa';
+import { Moon, Sun } from 'lucide-react';
+import { useTheme } from './ThemeProvider';
 
 const navItems = [
   { id: 'home', label: 'Home' },
@@ -12,6 +14,24 @@ const navItems = [
   { id: 'contact', label: 'Contact' },
 ];
 
+function ThemeToggle({ className }) {
+  const { theme, toggleTheme } = useTheme();
+  const label = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+
+  return (
+    <button
+      type="button"
+      onClick={toggleTheme}
+      aria-label={label}
+      aria-pressed={theme === 'light'}
+      title={label}
+      className={className}
+    >
+      {theme === 'dark' ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+    </button>
+  );
+}
+
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -19,6 +39,7 @@ export default function Navbar() {
   const location = useLocation();
   const navigate = useNavigate();
   const isAuthRoute = location.pathname === '/login' || location.pathname === '/signup';
+  const isDashboardRoute = location.pathname === '/admin/dashboard';
 
   useEffect(() => {
     const handleScroll = () => {
@@ -69,7 +90,7 @@ export default function Navbar() {
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         isScrolled
-          ? 'glass-nav py-3.5 shadow-soft border-b'
+          ? 'bg-transparent py-3.5'
           : 'bg-transparent py-5  border-transparent !important'
       }`}
     >
@@ -126,6 +147,22 @@ export default function Navbar() {
             })}
             <li>
               <Link
+                to="/admin/dashboard"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className={`relative block rounded-full px-3 xl:px-4 py-2 text-xs font-semibold tracking-wide transition-all duration-300 ${
+                  isDashboardRoute
+                    ? 'text-white'
+                    : 'text-slate-400 hover:text-slate-100'
+                }`}
+              >
+                {isDashboardRoute && (
+                  <span className="absolute inset-0 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 shadow-glow-indigo -z-10" />
+                )}
+                Dashboard
+              </Link>
+            </li>
+            <li>
+              <Link
                 to="/login"
                 onClick={() => setIsMobileMenuOpen(false)}
                 className={`relative block rounded-full px-3 xl:px-4 py-2 text-xs font-semibold tracking-wide transition-all duration-300 ${
@@ -146,24 +183,7 @@ export default function Navbar() {
         {/* Header Right Actions */}
         <div className="hidden lg:flex items-center gap-4">
           <div className="flex items-center gap-2 border-r border-white/10 pr-4">
-            <a
-              href="https://github.com/Ritaakterlaboni/"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="GitHub Profile"
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-dark-900/80 text-slate-400 transition-all hover:border-indigo-500/40 hover:bg-indigo-600/20 hover:text-white hover:scale-105"
-            >
-              <FaGithub className="text-sm" />
-            </a>
-            <a
-              href="https://www.linkedin.com/in/rita-akter-laboni-56a66237a/"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="LinkedIn Profile"
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-dark-900/80 text-slate-400 transition-all hover:border-indigo-500/40 hover:bg-indigo-600/20 hover:text-white hover:scale-105"
-            >
-              <FaLinkedinIn className="text-sm" />
-            </a>
+            <ThemeToggle className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-dark-900/80 text-slate-400 transition-all hover:border-indigo-500/40 hover:bg-indigo-600/20 hover:text-white hover:scale-105" />
           </div>
 
           <button
@@ -216,6 +236,20 @@ export default function Navbar() {
             })}
             <li>
               <Link
+                to="/admin/dashboard"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className={`flex w-full items-center justify-between rounded-xl px-4 py-3 text-sm font-medium transition-all ${
+                  isDashboardRoute
+                    ? 'bg-gradient-to-r from-blue-600/20 to-indigo-600/20 text-cyan-300 border border-indigo-500/30 font-semibold'
+                    : 'text-slate-300 hover:bg-white/5 hover:text-white'
+                }`}
+              >
+                <span>Dashboard</span>
+                {isDashboardRoute && <span className="h-2 w-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#22d3ee]" />}
+              </Link>
+            </li>
+            <li>
+              <Link
                 to="/login"
                 onClick={() => setIsMobileMenuOpen(false)}
                 className={`flex w-full items-center justify-between rounded-xl px-4 py-3 text-sm font-medium transition-all ${
@@ -232,22 +266,7 @@ export default function Navbar() {
 
           <div className="mt-5 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <a
-                href="https://github.com/Ritaakterlaboni/"
-                target="_blank"
-                rel="noreferrer"
-                className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-slate-300"
-              >
-                <FaGithub />
-              </a>
-              <a
-                href="https://www.linkedin.com/in/rita-akter-laboni-56a66237a/"
-                target="_blank"
-                rel="noreferrer"
-                className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-slate-300"
-              >
-                <FaLinkedinIn />
-              </a>
+              <ThemeToggle className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-slate-300 transition-colors hover:bg-white/10 hover:text-white" />
               <a
                 href="https://www.facebook.com/Rita Akter"
                 target="_blank"

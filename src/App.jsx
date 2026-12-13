@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Routes, Route, useLocation } from 'react-router-dom';
+import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import HeroSection from './components/HeroSection';
 import AboutSection from './components/AboutSection';
@@ -10,6 +10,14 @@ import PortfolioSection from './components/PortfolioSection';
 import ContactSection from './components/ContactSection';
 import Footer from './components/Footer';
 import AuthSlider from './components/AuthSlider';
+import AdminLayout from './admin/components/AdminLayout';
+import AdminDashboardPage from './admin/pages/AdminDashboardPage';
+import ProjectsManagementPage from './admin/pages/ProjectsManagementPage';
+import SkillsManagementPage from './admin/pages/SkillsManagementPage';
+import EducationManagementPage from './admin/pages/EducationManagementPage';
+import ExperienceManagementPage from './admin/pages/ExperienceManagementPage';
+import MessagesManagementPage from './admin/pages/MessagesManagementPage';
+import AdminSettingsPage from './admin/pages/AdminSettingsPage';
 
 function HomePage() {
   const location = useLocation();
@@ -90,6 +98,16 @@ export default function App() {
       <Route path="/" element={<HomePage />} />
       <Route path="/login" element={<AuthSlider />} />
       <Route path="/signup" element={<AuthSlider />} />
+      <Route path="/admin" element={<AdminLayout />}>
+        <Route index element={<Navigate to="dashboard" replace />} />
+        <Route path="dashboard" element={<AdminDashboardPage />} />
+        <Route path="projects" element={<ProjectsManagementPage />} />
+        <Route path="skills" element={<SkillsManagementPage />} />
+        <Route path="education" element={<EducationManagementPage />} />
+        <Route path="experience" element={<ExperienceManagementPage />} />
+        <Route path="messages" element={<MessagesManagementPage />} />
+        <Route path="settings" element={<AdminSettingsPage />} />
+      </Route>
       <Route path="*" element={<HomePage />} />
     </Routes>
   );

@@ -137,7 +137,7 @@ export default function HeroSection() {
           </div>
 
           {/* Right Column: Creative Interactive Developer Studio Showcase */}
-          <div className="lg:col-span-5 relative flex justify-center min-w-0">
+          <div className="hero-right-showcase lg:col-span-5 relative flex justify-center min-w-0">
             {/* Glowing Backdrop Frame */}
             <div className="relative w-full max-w-[460px]">
               
