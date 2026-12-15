@@ -8,9 +8,11 @@ import {
   signOut,
   updateProfile,
 } from 'firebase/auth';
-import { auth } from '../components/firebase';
+import { auth, firebaseConfigError } from '../components/firebase';
 
 const authErrorMessages = {
+  'auth/configuration-not-ready':
+    'Authentication is not configured. Please configure Firebase environment variables.',
   'auth/admin-required': 'This account does not have administrator access.',
   'auth/email-already-in-use': 'An account with this email address already exists.',
   'auth/invalid-credential': 'Invalid email or password.',
@@ -34,11 +36,19 @@ function createAuthorizationError() {
   return error;
 }
 
+function createConfigurationError() {
+  const error = new Error(firebaseConfigError || 'Firebase authentication is unavailable.');
+  error.code = 'auth/configuration-not-ready';
+  return error;
+}
+
 export function getAuthErrorMessage(error, action = 'sign in') {
   return authErrorMessages[error?.code] || `Unable to ${action}. Please try again.`;
 }
 
 export async function signInAdmin(email, password, rememberMe) {
+  if (!auth) throw createConfigurationError();
+
   await setPersistence(
     auth,
     rememberMe ? browserLocalPersistence : browserSessionPersistence
@@ -56,6 +66,8 @@ export async function signInAdmin(email, password, rememberMe) {
 }
 
 export async function createAccount(email, password, displayName) {
+  if (!auth) throw createConfigurationError();
+
   await setPersistence(auth, browserLocalPersistence);
   const credential = await createUserWithEmailAndPassword(auth, email, password);
 
@@ -67,5 +79,6 @@ export async function createAccount(email, password, displayName) {
 }
 
 export function signOutUser() {
+  if (!auth) throw createConfigurationError();
   return signOut(auth);
 }

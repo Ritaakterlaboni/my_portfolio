@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { getIdTokenResult, onIdTokenChanged } from 'firebase/auth';
-import { auth } from '../components/firebase';
+import { auth, firebaseConfigError } from '../components/firebase';
 
 const AuthContext = createContext(undefined);
 
@@ -15,6 +15,16 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     let active = true;
     let revision = 0;
+
+    if (!auth) {
+      setAuthState({
+        user: null,
+        isAdmin: false,
+        isLoading: false,
+        error: new Error(firebaseConfigError || 'Firebase authentication is unavailable.'),
+      });
+      return undefined;
+    }
 
     const unsubscribe = onIdTokenChanged(auth, (user) => {
       const currentRevision = ++revision;
