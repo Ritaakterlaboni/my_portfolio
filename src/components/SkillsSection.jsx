@@ -51,6 +51,7 @@ const allSkills = [
     category: 'frontend',
     icon: <FaReact />,
     color: '#61dafb',
+    progressColor: '#38bdf8',
     level: '90%',
     desc: 'Components, Hooks, State Management & SPA Routing',
   },
@@ -59,6 +60,7 @@ const allSkills = [
     category: 'frontend',
     icon: <FaJs />,
     color: '#f7df1e',
+    progressColor: '#eab308',
     level: '88%',
     desc: 'Async/Await, DOM Manipulation, Closures, APIs',
   },
@@ -67,6 +69,7 @@ const allSkills = [
     category: 'frontend',
     icon: <SiTailwindcss />,
     color: '#38bdf8',
+    progressColor: '#06b6d4',
     level: '92%',
     desc: 'Modern Utility-First Design, Glassmorphism & Custom Themes',
   },
@@ -75,6 +78,7 @@ const allSkills = [
     category: 'frontend',
     icon: <FaHtml5 />,
     color: '#e34f26',
+    progressColor: '#f97316',
     level: '95%',
     desc: 'Semantic Markup, Accessibility & SEO Optimization',
   },
@@ -83,6 +87,7 @@ const allSkills = [
     category: 'frontend',
     icon: <FaCss3Alt />,
     color: '#1572b6',
+    progressColor: '#2563eb',
     level: '90%',
     desc: 'Flexbox, CSS Grid, Keyframe Animations & Responsive Layouts',
   },
@@ -91,6 +96,7 @@ const allSkills = [
     category: 'frontend',
     icon: <FaBootstrap />,
     color: '#7952b3',
+    progressColor: '#8b5cf6',
     level: '85%',
     desc: 'Grid Systems, Rapid Prototyping & Reusable Components',
   },
@@ -101,6 +107,7 @@ const allSkills = [
     category: 'backend',
     icon: <FaNodeJs />,
     color: '#68a063',
+    progressColor: '#22c55e',
     level: '82%',
     desc: 'Event-Driven Server Runtime & REST Microservices',
   },
@@ -109,6 +116,7 @@ const allSkills = [
     category: 'backend',
     icon: <SiExpress />,
     color: '#ffffff',
+    progressColor: '#64748b',
     level: '85%',
     desc: 'Middleware, Routing & Server-Side API Architecture',
   },
@@ -117,6 +125,7 @@ const allSkills = [
     category: 'backend',
     icon: <SiMongodb />,
     color: '#47a248',
+    progressColor: '#10b981',
     level: '84%',
     desc: 'NoSQL Database, Schema Design, Aggregations & Mongoose',
   },
@@ -125,6 +134,7 @@ const allSkills = [
     category: 'backend',
     icon: <SiFirebase />,
     color: '#ffca28',
+    progressColor: '#eab308',
     level: '80%',
     desc: 'Authentication, Firestore Real-Time DB & Hosting',
   },
@@ -135,6 +145,7 @@ const allSkills = [
     category: 'tools',
     icon: <FaGitAlt />,
     color: '#f05032',
+    progressColor: '#ef4444',
     level: '88%',
     desc: 'Version Control, Branching, Merging & Rebase',
   },
@@ -143,6 +154,7 @@ const allSkills = [
     category: 'tools',
     icon: <FaGithub />,
     color: '#c9d1d9',
+    progressColor: '#6366f1',
     level: '90%',
     desc: 'Remote Repositories, Pull Requests & Code Collaboration',
   },
@@ -151,6 +163,7 @@ const allSkills = [
     category: 'tools',
     icon: <SiVite />,
     color: '#646cff',
+    progressColor: '#a855f7',
     level: '88%',
     desc: 'Next-Gen Frontend Tooling & Fast HMR Bundling',
   },
@@ -159,6 +172,7 @@ const allSkills = [
     category: 'tools',
     icon: <SiPostman />,
     color: '#ff6c37',
+    progressColor: '#ec4899',
     level: '85%',
     desc: 'API Testing, Endpoint Mocking & Documentation',
   },
@@ -236,7 +250,9 @@ export default function SkillsSection() {
               {/* Top Row: Icon & Mastery */}
               <div className="flex items-center justify-between mb-3.5">
                 <div
-                  className="flex h-12 w-12 items-center justify-center rounded-xl border border-white/10 bg-dark-950 text-2xl transition-transform duration-300 group-hover:scale-110 shadow-sm"
+                  className={`flex h-12 w-12 items-center justify-center rounded-xl border border-white/10 bg-dark-950 text-2xl transition-transform duration-300 group-hover:scale-110 shadow-sm ${
+                    skill.name === 'Express.js' ? 'express-card-icon' : ''
+                  }`}
                   style={{ color: skill.color }}
                 >
                   {skill.icon}
@@ -259,11 +275,11 @@ export default function SkillsSection() {
               {/* Animated Progress Bar */}
               <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-white/5">
                 <div
-                  className="h-full rounded-full transition-all duration-1000 ease-out"
+                  className="skill-progress-fill h-full rounded-full transition-all duration-1000 ease-out"
                   style={{
                     width: skill.level,
-                    backgroundColor: skill.color,
-                    boxShadow: `0 0 10px ${skill.color}80`,
+                    backgroundColor: skill.progressColor || skill.color,
+                    boxShadow: `0 0 10px ${(skill.progressColor || skill.color)}80`,
                   }}
                 />
               </div>

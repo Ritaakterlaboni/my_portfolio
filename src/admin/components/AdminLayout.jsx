@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { getAuthErrorMessage, signOutUser } from '../../services/authService';
 import {
   BarChart3,
   BriefcaseBusiness,
@@ -24,7 +25,7 @@ const navigationItems = [
   { label: 'Settings', icon: Settings, to: '/admin/settings' },
 ];
 
-function AdminSidebar({ isOpen, onClose }) {
+function AdminSidebar({ isOpen, onClose, onLogout, isLoggingOut, logoutError }) {
   const { pathname } = useLocation();
 
   return (
@@ -125,11 +126,19 @@ function AdminSidebar({ isOpen, onClose }) {
           </div>
           <button
             type="button"
+            onClick={onLogout}
+            disabled={isLoggingOut}
+            aria-busy={isLoggingOut}
             className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-400 transition hover:bg-rose-400/[0.08] hover:text-rose-300"
           >
             <LogOut className="h-[18px] w-[18px]" />
-            <span>Logout</span>
+            <span>{isLoggingOut ? 'Signing out...' : 'Logout'}</span>
           </button>
+          {logoutError && (
+            <p className="mt-2 px-3 text-xs text-rose-300" role="alert">
+              {logoutError}
+            </p>
+          )}
         </div>
       </aside>
     </>
@@ -189,10 +198,33 @@ function AdminTopbar({ onMenuClick }) {
 
 export default function AdminLayout() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [logoutError, setLogoutError] = useState(null);
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    setIsLoggingOut(true);
+    setLogoutError(null);
+
+    try {
+      await signOutUser();
+      navigate('/login', { replace: true });
+    } catch (error) {
+      setLogoutError(getAuthErrorMessage(error, 'sign out'));
+    } finally {
+      setIsLoggingOut(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-[#080c18] text-slate-100">
-      <AdminSidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
+      <AdminSidebar
+        isOpen={isSidebarOpen}
+        onClose={() => setIsSidebarOpen(false)}
+        onLogout={handleLogout}
+        isLoggingOut={isLoggingOut}
+        logoutError={logoutError}
+      />
       <div className="min-h-screen lg:pl-64">
         <AdminTopbar onMenuClick={() => setIsSidebarOpen(true)} />
         <main className="mx-auto w-full max-w-[1500px] px-4 py-7 sm:px-6 sm:py-9 lg:px-8">

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Mail,
@@ -10,8 +10,9 @@ import {
   CheckCircle2,
   AlertCircle,
 } from 'lucide-react';
+import { getAuthErrorMessage } from '../services/authService';
 
-export default function LoginPage({ onSwitchMode }) {
+export default function LoginPage({ onSwitchMode, onSubmit, initialError }) {
   const [formData, setFormData] = useState({
     email: '',
     password: '',
@@ -21,6 +22,11 @@ export default function LoginPage({ onSwitchMode }) {
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [statusMessage, setStatusMessage] = useState(null);
+  const [authError, setAuthError] = useState(initialError);
+
+  useEffect(() => {
+    setAuthError(initialError || null);
+  }, [initialError]);
 
   const validate = () => {
     const nextErrors = {};
@@ -45,12 +51,13 @@ export default function LoginPage({ onSwitchMode }) {
       ...prev,
       [name]: type === 'checkbox' ? checked : value,
     }));
+    setAuthError(null);
     if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: null }));
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const validationErrors = validate();
     if (Object.keys(validationErrors).length > 0) {
@@ -60,12 +67,21 @@ export default function LoginPage({ onSwitchMode }) {
 
     setIsSubmitting(true);
     setStatusMessage(null);
+    setAuthError(null);
 
-    setTimeout(() => {
-      setIsSubmitting(false);
+    try {
+      await onSubmit({
+        email: formData.email.trim(),
+        password: formData.password,
+        rememberMe: formData.remember,
+      });
       setStatusMessage('Signed in successfully! Welcome back.');
       setFormData((prev) => ({ ...prev, password: '' }));
-    }, 800);
+    } catch (error) {
+      setAuthError(getAuthErrorMessage(error));
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -87,6 +103,16 @@ export default function LoginPage({ onSwitchMode }) {
         <div className="mb-5 flex items-center gap-2.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-xs sm:text-sm text-emerald-300">
           <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
           <span>{statusMessage}</span>
+        </div>
+      )}
+
+      {authError && (
+        <div
+          className="mb-5 flex items-center gap-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs sm:text-sm text-rose-200"
+          role="alert"
+        >
+          <AlertCircle className="h-4 w-4 shrink-0 text-rose-300" />
+          <span>{authError}</span>
         </div>
       )}
 

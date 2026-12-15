@@ -12,8 +12,9 @@ import {
   CheckCircle2,
   AlertCircle,
 } from 'lucide-react';
+import { getAuthErrorMessage } from '../services/authService';
 
-export default function SignUpPage({ onSwitchMode }) {
+export default function SignUpPage({ onSwitchMode, onSubmit }) {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -25,6 +26,7 @@ export default function SignUpPage({ onSwitchMode }) {
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [statusMessage, setStatusMessage] = useState(null);
+  const [authError, setAuthError] = useState(null);
 
   const validate = () => {
     const nextErrors = {};
@@ -61,12 +63,13 @@ export default function SignUpPage({ onSwitchMode }) {
       ...prev,
       [name]: value,
     }));
+    setAuthError(null);
     if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: null }));
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const validationErrors = validate();
     if (Object.keys(validationErrors).length > 0) {
@@ -76,17 +79,26 @@ export default function SignUpPage({ onSwitchMode }) {
 
     setIsSubmitting(true);
     setStatusMessage(null);
+    setAuthError(null);
 
-    setTimeout(() => {
-      setIsSubmitting(false);
-      setStatusMessage('Account created successfully! You can now sign in.');
+    try {
+      await onSubmit({
+        name: formData.name.trim(),
+        email: formData.email.trim(),
+        password: formData.password,
+      });
+      setStatusMessage('Account created successfully. Admin access is granted separately.');
       setFormData({
         name: '',
         email: '',
         password: '',
         confirmPassword: '',
       });
-    }, 800);
+    } catch (error) {
+      setAuthError(getAuthErrorMessage(error, 'create an account'));
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -108,6 +120,16 @@ export default function SignUpPage({ onSwitchMode }) {
         <div className="mb-4 flex items-center gap-2.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 text-xs sm:text-sm text-emerald-300">
           <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
           <span>{statusMessage}</span>
+        </div>
+      )}
+
+      {authError && (
+        <div
+          className="mb-4 flex items-center gap-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs sm:text-sm text-rose-200"
+          role="alert"
+        >
+          <AlertCircle className="h-4 w-4 shrink-0 text-rose-300" />
+          <span>{authError}</span>
         </div>
       )}
 

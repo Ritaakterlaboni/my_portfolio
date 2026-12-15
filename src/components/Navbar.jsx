@@ -88,10 +88,10 @@ export default function Navbar() {
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+      className={`navbar-header fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         isScrolled
-          ? 'bg-transparent py-3.5'
-          : 'bg-transparent py-5  border-transparent !important'
+          ? 'navbar-scrolled py-3.5'
+          : 'py-5'
       }`}
     >
       <div className="mx-auto flex w-[min(1240px,92%)] items-center justify-between">
@@ -105,11 +105,13 @@ export default function Navbar() {
           className="group flex items-center gap-3"
           aria-label="Rita Akter Laboni Portfolio"
         >
-          <div className="relative flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-2xl bg-transparent p-[1.5px] shadow-glow-indigo transition-transform duration-300 group-hover:scale-105">
-            <div className="flex h-full w-full items-center justify-center rounded-[14px] bg-dark-950 font-display text-lg font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-indigo-300">
-              R
-            </div>
-            <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-dark-950 bg-emerald-400" />
+          <div className="navbar-brand-logo relative flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-2xl bg-transparent p-0 shadow-glow-indigo transition-transform duration-300 group-hover:scale-105">
+            <img
+              src="/images/mylogo-removebg-preview.png"
+              alt="Rita Akter Laboni logo"
+              className="navbar-brand-image h-full w-full object-contain p-1"
+            />
+            <span className="navbar-status-dot absolute -bottom-1 -right-1 h-3 w-3 rounded-full border-2 border-dark-950 bg-emerald-400" />
           </div>
           <div className="flex flex-col">
             <span className="font-display text-base sm:text-lg font-bold tracking-tight text-white group-hover:text-cyan-300 transition-colors">

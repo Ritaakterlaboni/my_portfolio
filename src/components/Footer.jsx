@@ -1,4 +1,4 @@
-import { FaGithub, FaLinkedinIn, FaFacebookF, FaEnvelope, FaArrowUp, FaHeart } from 'react-icons/fa';
+import { FaGithub, FaLinkedinIn, FaFacebookF, FaEnvelope, FaArrowUp } from 'react-icons/fa';
 
 export default function Footer() {
   const scrollToTop = () => {
@@ -19,9 +19,11 @@ export default function Footer() {
           {/* Brand Info */}
           <div className="flex flex-col items-center md:items-start text-center md:text-left">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white font-display font-bold shadow-glow-indigo">
-                R
-              </div>
+              <img
+                src="/images/mylogo-removebg-preview.png"
+                alt="Rita Akter Laboni logo"
+                className="footer-brand-image h-10 w-10 object-contain"
+              />
               <span className="font-display text-xl font-bold text-white tracking-tight">
                 Rita Akter Laboni
               </span>
@@ -101,9 +103,6 @@ export default function Footer() {
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left text-xs text-slate-400">
           <p>
             &copy; {new Date().getFullYear()} Rita Akter Laboni. All rights reserved.
-          </p>
-          <p className="flex items-center gap-1.5">
-            Designed & Engineered with <FaHeart className="text-rose-500 text-[10px]" /> in React & Tailwind CSS.
           </p>
         </div>
 

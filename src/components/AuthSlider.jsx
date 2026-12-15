@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Sparkles, LogIn, UserPlus } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import { createAccount, signInAdmin } from '../services/authService';
 import Navbar from './Navbar';
 import Footer from './Footer';
 import LoginPage from '../pages/LoginPage';
@@ -10,13 +12,30 @@ export default function AuthSlider() {
   const location = useLocation();
   const navigate = useNavigate();
   const isSignUp = location.pathname === '/signup';
+  const { user, isAdmin, isLoading } = useAuth();
+
+  const initialAuthError = location.state?.authError === 'admin-required'
+    ? 'This account does not have administrator access.'
+    : location.state?.authError === 'verification-failed'
+      ? 'Could not verify administrator access. Please sign in again.'
+      : null;
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, []);
 
+  useEffect(() => {
+    if (!isLoading && user && isAdmin) {
+      navigate('/admin/dashboard', { replace: true });
+    }
+  }, [isAdmin, isLoading, navigate, user]);
+
   const goToLogin = () => navigate('/login');
   const goToSignUp = () => navigate('/signup');
+  const handleSignIn = ({ email, password, rememberMe }) =>
+    signInAdmin(email, password, rememberMe);
+  const handleSignUp = ({ name, email, password }) =>
+    createAccount(email, password, name);
 
   return (
     <div className="relative min-h-screen bg-[#050713] text-slate-100 selection:bg-indigo-500/30 selection:text-cyan-200 overflow-x-hidden flex flex-col">
@@ -52,7 +71,11 @@ export default function AuthSlider() {
               }`}
               aria-hidden={isSignUp}
             >
-              <LoginPage onSwitchMode={goToSignUp} />
+              <LoginPage
+                onSwitchMode={goToSignUp}
+                onSubmit={handleSignIn}
+                initialError={initialAuthError}
+              />
             </div>
 
             {/* Sign Up Panel (Right half when active) */}
@@ -64,7 +87,7 @@ export default function AuthSlider() {
               }`}
               aria-hidden={!isSignUp}
             >
-              <SignUpPage onSwitchMode={goToLogin} />
+              <SignUpPage onSwitchMode={goToLogin} onSubmit={handleSignUp} />
             </div>
 
             {/* Sliding Overlay Container */}
@@ -86,7 +109,7 @@ export default function AuthSlider() {
 
                 {/* Left Overlay Panel (Visible when Sign Up is active -> prompts Sign In) */}
                 <div
-                  className={`absolute top-0 left-0 flex h-full w-1/2 flex-col items-center justify-center px-10 text-center transition-transform duration-700 ease-in-out ${
+                  className={`auth-overlay-panel absolute top-0 left-0 flex h-full w-1/2 flex-col items-center justify-center px-10 text-center transition-transform duration-700 ease-in-out ${
                     isSignUp ? 'translate-x-0' : '-translate-x-[20%]'
                   }`}
                 >
@@ -111,7 +134,7 @@ export default function AuthSlider() {
 
                 {/* Right Overlay Panel (Visible when Login is active -> prompts Sign Up) */}
                 <div
-                  className={`absolute top-0 right-0 flex h-full w-1/2 flex-col items-center justify-center px-10 text-center transition-transform duration-700 ease-in-out ${
+                  className={`auth-overlay-panel absolute top-0 right-0 flex h-full w-1/2 flex-col items-center justify-center px-10 text-center transition-transform duration-700 ease-in-out ${
                     isSignUp ? 'translate-x-[20%]' : 'translate-x-0'
                   }`}
                 >
@@ -178,10 +201,14 @@ export default function AuthSlider() {
               }`}
             >
               <div className="w-1/2 shrink-0">
-                <LoginPage onSwitchMode={goToSignUp} />
+                <LoginPage
+                  onSwitchMode={goToSignUp}
+                  onSubmit={handleSignIn}
+                  initialError={initialAuthError}
+                />
               </div>
               <div className="w-1/2 shrink-0">
-                <SignUpPage onSwitchMode={goToLogin} />
+                <SignUpPage onSwitchMode={goToLogin} onSubmit={handleSignUp} />
               </div>
             </div>
           </div>

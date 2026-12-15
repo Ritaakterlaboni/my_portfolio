@@ -10,6 +10,7 @@ import PortfolioSection from './components/PortfolioSection';
 import ContactSection from './components/ContactSection';
 import Footer from './components/Footer';
 import AuthSlider from './components/AuthSlider';
+import ProtectedRoute from './components/ProtectedRoute';
 import AdminLayout from './admin/components/AdminLayout';
 import AdminDashboardPage from './admin/pages/AdminDashboardPage';
 import ProjectsManagementPage from './admin/pages/ProjectsManagementPage';
@@ -98,7 +99,7 @@ export default function App() {
       <Route path="/" element={<HomePage />} />
       <Route path="/login" element={<AuthSlider />} />
       <Route path="/signup" element={<AuthSlider />} />
-      <Route path="/admin" element={<AdminLayout />}>
+      <Route path="/admin" element={<ProtectedRoute><AdminLayout /></ProtectedRoute>}>
         <Route index element={<Navigate to="dashboard" replace />} />
         <Route path="dashboard" element={<AdminDashboardPage />} />
         <Route path="projects" element={<ProjectsManagementPage />} />
