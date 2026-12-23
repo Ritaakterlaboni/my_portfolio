@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Slider from 'react-slick';
 import { FaGithub, FaExternalLinkAlt, FaChevronLeft, FaChevronRight, FaThLarge, FaSlidersH } from 'react-icons/fa';
 import SectionHeading from './SectionHeading';
@@ -87,30 +87,34 @@ const categoryFilters = [
 ];
 
 // Custom Arrow Buttons for Slick Slider
-function PrevArrow({ onClick, currentSlide }) {
-  const disabled = currentSlide === 0;
+function PrevArrow({ className, style, onClick }) {
+  const disabled = className?.includes('slick-disabled') ?? false;
   return (
     <button
       type="button"
-      onClick={onClick}
-      aria-label="Previous Slide"
+      onClick={disabled ? undefined : onClick}
+      aria-label="Previous projects"
       disabled={disabled}
-      className={`group absolute -left-3 sm:-left-5 top-1/2 -translate-y-1/2 z-20 flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-2xl border border-white/10 bg-dark-900/90 text-slate-300 backdrop-blur-xl shadow-glow-indigo transition-all duration-300 hover:border-indigo-500/50 hover:bg-indigo-600 hover:text-white hover:scale-110 active:scale-95 disabled:opacity-30 disabled:pointer-events-none`}
+      style={style}
+      className={`group absolute -left-3 sm:-left-5 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-2xl border border-white/10 bg-dark-900 text-slate-300 shadow-glow-indigo transition-all duration-300 hover:border-indigo-500/50 hover:bg-indigo-600 hover:text-white hover:scale-105 active:scale-95 disabled:opacity-30 disabled:pointer-events-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 motion-reduce:transition-none`}
     >
-      <FaChevronLeft className="text-sm transition-transform duration-200 group-hover:-translate-x-0.5" />
+      <FaChevronLeft className="text-sm transition-transform duration-200 group-hover:-translate-x-0.5 m-auto" />
     </button>
   );
 }
 
-function NextArrow({ onClick, currentSlide, slideCount }) {
+function NextArrow({ className, style, onClick }) {
+  const disabled = className?.includes('slick-disabled') ?? false;
   return (
     <button
       type="button"
-      onClick={onClick}
-      aria-label="Next Slide"
-      className="group absolute -right-3 sm:-right-5 top-1/2 -translate-y-1/2 z-20 flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-2xl border border-white/10 bg-dark-900/90 text-slate-300 backdrop-blur-xl shadow-glow-indigo transition-all duration-300 hover:border-indigo-500/50 hover:bg-indigo-600 hover:text-white hover:scale-110 active:scale-95"
+      onClick={disabled ? undefined : onClick}
+      aria-label="Next projects"
+      disabled={disabled}
+      style={style}
+      className="group absolute -right-3 sm:-right-5 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-2xl border border-white/10 bg-dark-900 text-slate-300 shadow-glow-indigo transition-all duration-300 hover:border-indigo-500/50 hover:bg-indigo-600 hover:text-white hover:scale-105 active:scale-95 disabled:opacity-30 disabled:pointer-events-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 motion-reduce:transition-none"
     >
-      <FaChevronRight className="text-sm transition-transform duration-200 group-hover:translate-x-0.5" />
+      <FaChevronRight className="text-sm transition-transform duration-200 group-hover:translate-x-0.5 m-auto" />
     </button>
   );
 }
@@ -118,49 +122,67 @@ function NextArrow({ onClick, currentSlide, slideCount }) {
 export default function PortfolioSection() {
   const [activeFilter, setActiveFilter] = useState('all');
   const [viewMode, setViewMode] = useState('slider'); // 'slider' | 'grid'
-  const sliderRef = useRef(null);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const updatePreference = () => setPrefersReducedMotion(mediaQuery.matches);
+
+    updatePreference();
+    mediaQuery.addEventListener('change', updatePreference);
+    return () => mediaQuery.removeEventListener('change', updatePreference);
+  }, []);
 
   const filteredProjects = useMemo(() => {
     if (activeFilter === 'all') return projectsData;
     return projectsData.filter((project) => project.filters.includes(activeFilter));
   }, [activeFilter]);
 
-  // Slick Slider configuration
-  const sliderSettings = {
-    dots: true,
-    infinite: filteredProjects.length > 3,
-    speed: 600,
-    slidesToShow: Math.min(3, filteredProjects.length),
-    slidesToScroll: 1,
-    autoplay: false,
-    autoplaySpeed: 4500,
-    pauseOnHover: true,
-    arrows: true,
-    prevArrow: <PrevArrow />,
-    nextArrow: <NextArrow />,
-    swipeToSlide: true,
-    adaptiveHeight: false,
-    responsive: [
-      {
-        breakpoint: 1180,
-        settings: {
-          slidesToShow: Math.min(2, filteredProjects.length),
-          slidesToScroll: 1,
-          infinite: filteredProjects.length > 2,
+  // Keep the slider's controls and autoplay useful at each responsive slide count.
+  const sliderSettings = useMemo(() => {
+    const projectCount = filteredProjects.length;
+
+    return {
+      dots: projectCount > 3,
+      infinite: projectCount > 3,
+      speed: prefersReducedMotion ? 0 : 600,
+      slidesToShow: Math.min(3, projectCount),
+      slidesToScroll: 1,
+      autoplay: !prefersReducedMotion && projectCount > 3,
+      autoplaySpeed: 4500,
+      pauseOnHover: true,
+      pauseOnFocus: true,
+      arrows: projectCount > 3,
+      prevArrow: <PrevArrow />,
+      nextArrow: <NextArrow />,
+      swipeToSlide: true,
+      adaptiveHeight: false,
+      responsive: [
+        {
+          breakpoint: 1180,
+          settings: {
+            slidesToShow: Math.min(2, projectCount),
+            slidesToScroll: 1,
+            autoplay: !prefersReducedMotion && projectCount > 2,
+            arrows: projectCount > 2,
+            dots: projectCount > 2,
+            infinite: projectCount > 2,
+          },
         },
-      },
-      {
-        breakpoint: 768,
-        settings: {
-          slidesToShow: 1,
-          slidesToScroll: 1,
-          arrows: false,
-          dots: true,
-          infinite: filteredProjects.length > 1,
+        {
+          breakpoint: 768,
+          settings: {
+            slidesToShow: 1,
+            slidesToScroll: 1,
+            autoplay: !prefersReducedMotion && projectCount > 1,
+            arrows: false,
+            dots: projectCount > 1,
+            infinite: projectCount > 1,
+          },
         },
-      },
-    ],
-  };
+      ],
+    };
+  }, [filteredProjects.length, prefersReducedMotion]);
 
   return (
     <section id="portfolio" className="relative py-16 sm:py-32 overflow-hidden">
@@ -181,7 +203,7 @@ export default function PortfolioSection() {
         {/* Filter Controls & Layout Toggle */}
         <div className="mb-12 flex flex-col sm:flex-row items-center justify-between gap-4 border-b border-white/5 pb-6">
           {/* Category Filter Pills */}
-          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
+          <div className="flex w-full flex-wrap items-center justify-center gap-2 sm:w-auto sm:gap-2.5">
             {categoryFilters.map((filter) => {
               const isActive = activeFilter === filter.id;
               return (
@@ -190,13 +212,13 @@ export default function PortfolioSection() {
                   type="button"
                   onClick={() => {
                     setActiveFilter(filter.id);
-                    if (sliderRef.current) sliderRef.current.slickGoTo(0);
                   }}
+                  aria-pressed={isActive}
                   className={`relative rounded-full px-4 py-2 text-xs sm:text-sm font-medium transition-all duration-300 ${
                     isActive
                       ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-glow-indigo'
                       : 'border border-white/10 bg-dark-900/80 text-slate-400 hover:border-indigo-500/40 hover:text-white'
-                  }`}
+                  } focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 motion-reduce:transition-none`}
                 >
                   {filter.label}
                   {isActive && (
@@ -213,6 +235,7 @@ export default function PortfolioSection() {
               type="button"
               onClick={() => setViewMode('slider')}
               aria-label="Slider View"
+              aria-pressed={viewMode === 'slider'}
               className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
                 viewMode === 'slider'
                   ? 'bg-indigo-600 text-white shadow-sm'
@@ -226,6 +249,7 @@ export default function PortfolioSection() {
               type="button"
               onClick={() => setViewMode('grid')}
               aria-label="Grid View"
+              aria-pressed={viewMode === 'grid'}
               className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
                 viewMode === 'grid'
                   ? 'bg-indigo-600 text-white shadow-sm'
@@ -241,7 +265,7 @@ export default function PortfolioSection() {
         {/* Project Content: Slider or Grid */}
         {viewMode === 'slider' && filteredProjects.length > 0 ? (
           <div className="relative px-2 sm:px-4">
-            <Slider ref={sliderRef} {...sliderSettings}>
+            <Slider key={activeFilter} {...sliderSettings}>
               {filteredProjects.map((project) => (
                 <div key={project.id} className="h-full">
                   <ProjectCard project={project} />
@@ -272,13 +296,13 @@ export default function PortfolioSection() {
         )}
 
         {/* Bottom CTA Card */}
-        <div className="collaboration-cta mt-12 sm:mt-20 rounded-3xl border border-indigo-500/20 bg-gradient-to-r from-indigo-950/40 via-dark-900/80 to-purple-950/40 p-6 sm:p-10 backdrop-blur-xl shadow-glass flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div className="mt-12 sm:mt-20 rounded-3xl border border-indigo-500/20 bg-gradient-to-r from-indigo-950/40 via-dark-900/80 to-purple-950/40 p-6 sm:p-10 backdrop-blur-xl shadow-glass flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="min-w-0">
             <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-cyan-400">
               <span className="h-2 w-2 rounded-full bg-cyan-400 animate-pulse" />
               Open for Collaboration
             </span>
-            <h3 className="collaboration-title mt-2 font-display text-xl sm:text-3xl font-bold text-white">
+            <h3 className="mt-2 font-display text-xl sm:text-3xl font-bold text-white">
               Have a project in mind or need a frontend specialist?
             </h3>
             <p className="mt-2 text-sm sm:text-base text-slate-300 max-w-xl">
@@ -311,28 +335,30 @@ export default function PortfolioSection() {
 // ───── Dedicated Project Card Component ─────
 function ProjectCard({ project }) {
   return (
-    <article className="project-card group relative flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-dark-900/70 backdrop-blur-xl shadow-glass">
+    <article className="group relative isolate flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-dark-900/95 shadow-glass transition-[transform,border-color,box-shadow] duration-300 ease-out hover:-translate-y-2 hover:border-indigo-500/40 hover:shadow-card-hover motion-reduce:transition-none motion-reduce:hover:translate-y-0">
       {/* 1. Project Screenshot at Top with Hover Overlay */}
-      <div className="relative aspect-[16/10] w-full overflow-hidden bg-dark-950">
+      <div className="group/image relative isolate aspect-[16/10] w-full overflow-hidden rounded-t-[15px] bg-dark-950">
         <img
           src={project.img}
           alt={project.title}
           loading="lazy"
-          className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-110"
+          decoding="async"
+          draggable="false"
+          className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover/image:scale-[1.06] motion-reduce:transition-none motion-reduce:group-hover/image:scale-100"
         />
 
-        {/* Subtle Dark Gradient Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-dark-950 via-dark-950/50 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 backdrop-blur-[2px]" />
+        {/* A plain translucent gradient avoids filtered-surface seams during image transforms. */}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-dark-950/70 via-dark-950/25 to-transparent opacity-0 transition-opacity duration-300 group-hover/image:opacity-100 motion-reduce:transition-none" />
 
         {/* Category Pill Tag (top-left) */}
         <div className="absolute left-3.5 top-3.5 z-10">
-          <span className="inline-flex items-center rounded-lg border border-white/15 bg-dark-950/80 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-cyan-300 backdrop-blur-md shadow-sm">
+          <span className="inline-flex items-center rounded-lg border border-white/15 bg-dark-950/90 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-cyan-300 shadow-sm">
             {project.category}
           </span>
         </div>
 
         {/* Desktop Hover Action Buttons */}
-        <div className="absolute inset-0 z-20 flex items-center justify-center gap-3 p-4 opacity-0 transition-all duration-300 ease-out group-hover:opacity-100 group-hover:translate-y-0 translate-y-3">
+        <div className="portfolio-hover-actions pointer-events-none absolute inset-0 z-20 flex translate-y-2 items-center justify-center gap-3 p-4 opacity-0 transition-[opacity,transform] duration-300 ease-out group-hover/image:pointer-events-auto group-hover/image:translate-y-0 group-hover/image:opacity-100 group-focus-within/image:pointer-events-auto group-focus-within/image:translate-y-0 group-focus-within/image:opacity-100 motion-reduce:transition-none">
           {/* GitHub Code Button */}
           {project.githubUrl && (
             <a
@@ -340,7 +366,7 @@ function ProjectCard({ project }) {
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`View source code for ${project.title} on GitHub`}
-              className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-dark-950/90 px-4 py-2.5 text-xs font-semibold text-white shadow-lg backdrop-blur-md transition-all duration-300 hover:border-white/40 hover:bg-slate-900 hover:scale-105 active:scale-95"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/20 bg-dark-950/95 px-4 py-2.5 text-xs font-semibold text-white shadow-lg transition-all duration-300 hover:border-white/40 hover:bg-slate-900 hover:scale-105 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 motion-reduce:transition-none"
             >
               <FaGithub className="text-sm text-slate-200" />
               <span>GitHub Code</span>
@@ -353,7 +379,7 @@ function ProjectCard({ project }) {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`Open live preview for ${project.title}`}
-            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 px-4 py-2.5 text-xs font-semibold text-white shadow-glow-indigo transition-all duration-300 hover:from-blue-500 hover:to-purple-500 hover:scale-105 active:scale-95"
+            className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 px-4 py-2.5 text-xs font-semibold text-white shadow-glow-indigo transition-all duration-300 hover:from-blue-500 hover:to-purple-500 hover:scale-105 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 motion-reduce:transition-none"
           >
             <span>Live Preview</span>
             <FaExternalLinkAlt className="text-xs" />
@@ -365,7 +391,7 @@ function ProjectCard({ project }) {
       <div className="flex flex-1 flex-col p-5 sm:p-6">
         {/* Project Title */}
         <h3 className="font-display text-lg sm:text-xl font-bold text-white transition-colors duration-200 group-hover:text-cyan-300">
-          <a href={project.liveUrl} target="_blank" rel="noopener noreferrer">
+          <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300">
             {project.title}
           </a>
         </h3>
@@ -390,13 +416,14 @@ function ProjectCard({ project }) {
         </div>
 
         {/* Touch-Friendly Persistent Mobile & Tablet Action Bar */}
-        <div className="mt-4 flex lg:hidden items-center justify-between gap-2 pt-3 border-t border-white/5">
+        <div className="mt-4 flex lg:hidden items-center justify-between gap-2 border-t border-white/5 pt-3">
           {project.githubUrl && (
             <a
               href={project.githubUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-white/5 py-2 text-xs font-medium text-slate-200"
+              aria-label={`View source code for ${project.title} on GitHub`}
+              className="inline-flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2 py-2 text-xs font-medium text-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
             >
               <FaGithub className="text-xs" />
               <span>GitHub</span>
@@ -406,7 +433,8 @@ function ProjectCard({ project }) {
             href={project.liveUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-indigo-600/90 py-2 text-xs font-medium text-white shadow-sm"
+            aria-label={`Open live preview for ${project.title}`}
+            className="inline-flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg bg-indigo-600/90 px-2 py-2 text-xs font-medium text-white shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
           >
             <span>Live Demo</span>
             <FaExternalLinkAlt className="text-[10px]" />

@@ -735,3 +735,12 @@ html[data-theme='light'] footer .footer-brand-image {
 html:not([data-theme='light']) footer .footer-brand-image {
   filter: invert(1) !important;
 }
+
+
+/* Keep the image actions discoverable on large touch screens where hover is absent. */
+@media (hover: none) and (min-width: 1024px) {
+  .portfolio-hover-actions {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+  }}
