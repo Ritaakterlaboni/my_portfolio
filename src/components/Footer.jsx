@@ -25,7 +25,7 @@ export default function Footer() {
                 className="footer-brand-image h-10 w-10 object-contain"
               />
               <span className="font-display text-xl font-bold text-white tracking-tight">
-                Rita Akter Laboni
+                Rita Akter
               </span>
             </div>
             <p className="mt-2 text-xs sm:text-sm text-slate-400 max-w-sm">
