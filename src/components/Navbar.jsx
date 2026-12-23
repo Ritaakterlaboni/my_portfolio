@@ -25,8 +25,7 @@ function ThemeToggle({ className }) {
       aria-label={label}
       aria-pressed={theme === 'light'}
       title={label}
-      className={className}
-    >
+      className={className}>
       {theme === 'dark' ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
     </button>
   );
