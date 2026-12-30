@@ -1,3 +1,4 @@
+
 import dotenv from 'dotenv';
 
 dotenv.config();
@@ -7,6 +8,7 @@ configureLocalDnsWorkaround();
 
 const portValue = process.env.PORT?.trim();
 const configuredPort = portValue ? Number(portValue) : 5000;
+
 const isValidPort =
   (!portValue || /^\d+$/.test(portValue)) &&
   Number.isSafeInteger(configuredPort) &&
@@ -30,7 +32,9 @@ if (!isValidPort) {
     try {
       if (server) {
         await new Promise((resolve, reject) => {
-          server.close((error) => (error ? reject(error) : resolve()));
+          server.close((error) =>
+            error ? reject(error) : resolve()
+          );
         });
       }
     } finally {
@@ -51,12 +55,27 @@ if (!isValidPort) {
     const { validateAuthConfig } = await import('./config/auth.js');
     validateAuthConfig();
 
-    const { connectDB, disconnectDB: closeDB } = await import('./config/db.js');
+    const {
+      connectDB,
+      disconnectDB: closeDB
+    } = await import('./config/db.js');
+
     disconnectDB = closeDB;
+
     const { default: app } = await import('./app.js');
+
     await connectDB();
 
-    const [userModule, messageModule, projectModule, projectAssetModule, blogPostModule, blogAssetModule, skillModule, analyticsCounterModule] = await Promise.all([
+    const [
+      userModule,
+      messageModule,
+      projectModule,
+      projectAssetModule,
+      blogPostModule,
+      blogAssetModule,
+      skillModule,
+      analyticsCounterModule
+    ] = await Promise.all([
       import('./models/User.js'),
       import('./models/Message.js'),
       import('./models/Project.js'),
@@ -64,8 +83,9 @@ if (!isValidPort) {
       import('./models/BlogPost.js'),
       import('./models/BlogAsset.js'),
       import('./models/Skill.js'),
-      import('./models/AnalyticsCounter.js'),
+      import('./models/AnalyticsCounter.js')
     ]);
+
     await Promise.all([
       userModule.default.init(),
       messageModule.default.init(),
@@ -74,32 +94,47 @@ if (!isValidPort) {
       blogPostModule.default.init(),
       blogAssetModule.default.init(),
       skillModule.default.init(),
-      analyticsCounterModule.default.init(),
+      analyticsCounterModule.default.init()
     ]);
+
     console.info('MongoDB models and indexes initialized.');
 
-    server = app.listen(configuredPort);
+    // Updated for Render deployment
+    server = app.listen(configuredPort, '0.0.0.0');
 
     server.once('listening', () => {
       console.info(`Backend listening on port ${configuredPort}`);
     });
 
     server.on('error', (error) => {
-      const errorCode = /^[A-Z0-9_]{1,64}$/.test(error?.code ?? '') ? error.code : 'SERVER_ERROR';
+      const errorCode =
+        /^[A-Z0-9_]{1,64}$/.test(error?.code ?? '')
+          ? error.code
+          : 'SERVER_ERROR';
+
       console.error(`Backend startup failed (${errorCode}).`);
+
       disconnectDB().catch(() => {
         console.error('MongoDB disconnect failed after server startup error.');
       });
+
       process.exitCode = 1;
     });
+
   } catch (error) {
     try {
       await disconnectDB();
     } catch {
       console.error('MongoDB disconnect failed after startup error.');
     }
-    const errorName = /^[A-Za-z][A-Za-z0-9]{0,63}$/.test(error?.name ?? '') ? error.name : 'Error';
+
+    const errorName =
+      /^[A-Za-z][A-Za-z0-9]{0,63}$/.test(error?.name ?? '')
+        ? error.name
+        : 'Error';
+
     console.error(`Backend startup failed (${errorName}).`);
+
     process.exitCode = 1;
   }
 }
