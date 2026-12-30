@@ -1,6 +1,6 @@
 const GITHUB_API_ORIGIN = 'https://api.github.com';
 const DEFAULT_GITHUB_USERNAME = 'Ritaakterlaboni';
-const DEFAULT_CACHE_TTL_MS = 5 * 60 * 1000;
+const DEFAULT_CACHE_TTL_MS = 30 * 60 * 1000;
 const DEFAULT_CACHE_MAX_ENTRIES = 64;
 const DEFAULT_TIMEOUT_MS = 5_000;
 const USERNAME_PATTERN = /^(?=.{1,39}$)[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$/;
