@@ -106,7 +106,7 @@ export default function ServicesSection() {
                 </span>
 
                 {/* Service Title */}
-                <h3 className="mt-1 font-display text-xl font-bold text-white transition-colors group-hover:text-cyan-300">
+                <h3 className="mt-1 font-display text-xl font-bold text-white transition-colors group-hover:text-indigo-300">
                   {service.title}
                 </h3>
 
@@ -131,7 +131,7 @@ export default function ServicesSection() {
 
                 <a
                   href="#contact"
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-300 transition-colors group-hover:text-cyan-300"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-300 transition-colors group-hover:text-indigo-300"
                 >
                   <span>Discuss This Service</span>
                   <FaArrowRight className="text-[10px] transition-transform duration-300 group-hover:translate-x-1" />

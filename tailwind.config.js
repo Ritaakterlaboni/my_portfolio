@@ -36,7 +36,7 @@ export default {
         'glow-indigo': '0 0 40px -5px rgba(99, 102, 241, 0.35)',
         'glow-purple': '0 0 40px -5px rgba(139, 92, 246, 0.35)',
         'glow-cyan': '0 0 35px -5px rgba(6, 182, 212, 0.3)',
-        'card-hover': '0 20px 40px -15px rgba(99, 102, 241, 0.25)',
+        'card-hover': '0 8px 40px -15px rgba(99, 102, 241, 0.25)',
       },
       animation: {
         'float-slow': 'float 8s ease-in-out infinite',

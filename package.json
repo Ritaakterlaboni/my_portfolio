@@ -6,16 +6,27 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:auth": "node src/services/apiClient.test.js",
+    "test:messages": "node src/services/messageService.test.js",
+    "test:blog": "node --test src/services/blogService.test.js src/services/blogUiState.test.js src/services/blogAdminFormState.test.js src/services/blogImageUploadService.test.js",
+    "test:skills": "node --test src/services/skillService.test.js src/services/skillUiState.test.js src/services/skillAdminFormState.test.js",
+    "test:resume": "node src/services/runResumeTests.js",
+    "test:phase142": "node src/services/runPhase142Tests.js",
+    "test:analytics": "node src/services/runAnalyticsTests.js",
+    "test:github": "node --test src/services/githubService.test.js src/services/githubUiState.test.js"
   },
   "dependencies": {
-    "firebase": "^13.5.0",
     "lucide-react": "^1.88.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-icons": "^5.7.0",
+    "react-markdown": "^10.1.0",
     "react-router-dom": "^7.18.7",
     "react-slick": "^0.31.0",
+    "rehype-highlight": "^7.0.2",
+    "rehype-sanitize": "^6.0.0",
+    "remark-gfm": "^4.0.1",
     "slick-carousel": "^2.0.0"
   },
   "devDependencies": {

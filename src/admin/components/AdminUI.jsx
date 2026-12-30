@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import {
   AlertCircle,
   CheckCircle2,
-  ImagePlus,
   LoaderCircle,
   X,
 } from 'lucide-react';
+import { lockDocumentScroll } from '../../services/modalScrollLock.js';
 
 export function AdminPageHeader({ eyebrow, title, description, action }) {
   return (
@@ -19,13 +19,12 @@ export function AdminPageHeader({ eyebrow, title, description, action }) {
         <h1 className="mt-2 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
           {title}
         </h1>
-        <p className="mt-2 max-w-2xl text-sm text-slate-500">{description}</p>
+        <p className="mt-2 max-w-2xl md:max-w-[35rem] lg:max-w-2xl text-sm text-slate-500">{description}</p>
       </div>
       {action && <div className="self-start sm:self-auto">{action}</div>}
     </div>
   );
 }
-
 export function AdminButton({
   children,
   variant = 'primary',
@@ -56,13 +55,22 @@ export function AdminButton({
 }
 
 export function AdminModal({ title, description, onClose, children, size = 'max-w-2xl' }) {
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  useLayoutEffect(() => lockDocumentScroll({
+    body: document.body,
+    root: document.documentElement,
+    windowRef: window,
+  }), []);
+
   useEffect(() => {
     const handleKeyDown = (event) => {
-      if (event.key === 'Escape') onClose();
+      if (event.key === 'Escape') onCloseRef.current();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
+  }, []);
 
   return (
     <div
@@ -70,15 +78,15 @@ export function AdminModal({ title, description, onClose, children, size = 'max-
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-[70] flex items-center justify-center overflow-y-auto bg-slate-950/75 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[70] flex h-screen h-[100dvh] items-center justify-center overflow-hidden overscroll-contain bg-slate-950/75 p-3 backdrop-blur-sm sm:p-4"
     >
       <section
         role="dialog"
         aria-modal="true"
         aria-labelledby="admin-modal-title"
-        className={`my-auto w-full ${size} overflow-hidden rounded-2xl border border-white/[0.09] bg-[#0d1222] shadow-2xl shadow-black/50`}
+        className={`flex max-h-[calc(100vh-1.5rem)] max-h-[calc(100dvh-1.5rem)] min-h-0 w-full flex-col overflow-hidden rounded-2xl border border-white/[0.09] bg-[#0d1222] shadow-2xl shadow-black/50 sm:max-h-[calc(100vh-2rem)] sm:max-h-[calc(100dvh-2rem)] ${size}`}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-white/[0.07] px-5 py-4 sm:px-6">
+        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-white/[0.07] px-5 py-4 sm:px-6">
           <div>
             <h2 id="admin-modal-title" className="text-base font-semibold text-white">
               {title}
@@ -96,111 +104,6 @@ export function AdminModal({ title, description, onClose, children, size = 'max-
         </div>
         {children}
       </section>
-    </div>
-  );
-}
-
-export function AdminField({
-  label,
-  name,
-  value,
-  onChange,
-  type = 'text',
-  placeholder = '',
-  required = false,
-  rows = 4,
-  options = [],
-  min,
-  max,
-  disabled = false,
-  helperText,
-}) {
-  const fieldClass =
-    'w-full rounded-xl border border-white/[0.09] bg-[#080c18] px-3.5 py-2.5 text-sm text-slate-100 outline-none transition placeholder:text-slate-600 focus:border-indigo-400/50 focus:ring-2 focus:ring-indigo-400/10 disabled:cursor-not-allowed disabled:opacity-50';
-  const commonProps = {
-    id: name,
-    name,
-    value: value ?? '',
-    onChange,
-    required,
-    disabled,
-    'aria-required': required || undefined,
-    className: fieldClass,
-  };
-
-  return (
-    <div className="space-y-1.5">
-      <label htmlFor={name} className="block text-xs font-medium text-slate-300">
-        {label}
-        {required && <span className="ml-1 text-rose-300">*</span>}
-      </label>
-      {options.length > 0 ? (
-        <select {...commonProps}>
-          {options.map((option) => (
-            <option key={option.value} value={option.value} className="bg-[#0d1222]">
-              {option.label}
-            </option>
-          ))}
-        </select>
-      ) : type === 'textarea' ? (
-        <textarea {...commonProps} rows={rows} placeholder={placeholder} />
-      ) : (
-        <input {...commonProps} type={type} placeholder={placeholder} min={min} max={max} />
-      )}
-      {helperText && <p className="text-[11px] leading-relaxed text-slate-500">{helperText}</p>}
-    </div>
-  );
-}
-
-export function ImageUploadField({ label, preview, onChange, helperText = 'Image files up to 600 KB.' }) {
-  const [error, setError] = useState('');
-
-  const handleFileChange = (event) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      setError('Choose an image file.');
-      event.target.value = '';
-      return;
-    }
-    if (file.size > 600 * 1024) {
-      setError('Image must be 600 KB or smaller for browser demo storage.');
-      event.target.value = '';
-      return;
-    }
-
-    setError('');
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') onChange(reader.result);
-      else setError('Could not preview this image.');
-    };
-    reader.onerror = () => setError('Could not read this image file.');
-    reader.readAsDataURL(file);
-  };
-
-  return (
-    <div className="space-y-2">
-      <span className="block text-xs font-medium text-slate-300">{label}</span>
-      <div className="flex flex-col gap-3 rounded-xl border border-dashed border-white/[0.12] bg-[#080c18]/70 p-3 sm:flex-row sm:items-center">
-        <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.03]">
-          {preview ? (
-            <img src={preview} alt={`${label} preview`} className="h-full w-full object-cover" />
-          ) : (
-            <ImagePlus className="h-6 w-6 text-slate-600" />
-          )}
-        </div>
-        <div className="min-w-0 flex-1">
-          <input
-            type="file"
-            accept="image/*"
-            onChange={handleFileChange}
-            className="block w-full text-xs text-slate-400 file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-400/10 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-indigo-200 hover:file:bg-indigo-400/20"
-          />
-          <p className="mt-2 text-[11px] text-slate-500">{helperText}</p>
-          {error && <p className="mt-1 text-[11px] text-rose-300">{error}</p>}
-        </div>
-      </div>
     </div>
   );
 }
@@ -234,7 +137,7 @@ export function AdminNotice({ type = 'success', children, onDismiss }) {
   );
 }
 
-export function AdminLoadingState({ label = 'Loading demo data...' }) {
+export function AdminLoadingState({ label = 'Loading...' }) {
   return (
     <div className="flex min-h-48 items-center justify-center gap-3 rounded-2xl border border-white/[0.07] bg-[#0d1222] text-sm text-slate-400">
       <LoaderCircle className="h-5 w-5 animate-spin text-indigo-300" />
@@ -255,28 +158,5 @@ export function AdminEmptyState({ title, description, icon: Icon, action }) {
       <p className="mt-1.5 max-w-sm text-xs leading-relaxed text-slate-500">{description}</p>
       {action && <div className="mt-5">{action}</div>}
     </div>
-  );
-}
-
-export function ConfirmDialog({ title, description, onCancel, onConfirm, confirmLabel = 'Delete' }) {
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const handleConfirm = async () => {
-    setIsSubmitting(true);
-    await onConfirm();
-    setIsSubmitting(false);
-  };
-
-  return (
-    <AdminModal title={title} description={description} onClose={onCancel} size="max-w-md">
-      <div className="flex justify-end gap-2 px-5 py-4 sm:px-6">
-        <AdminButton variant="secondary" onClick={onCancel} disabled={isSubmitting}>
-          Cancel
-        </AdminButton>
-        <AdminButton variant="danger" onClick={handleConfirm} disabled={isSubmitting}>
-          {isSubmitting ? 'Deleting...' : confirmLabel}
-        </AdminButton>
-      </div>
-    </AdminModal>
   );
 }

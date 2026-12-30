@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { FaGraduationCap, FaBriefcase, FaCode, FaLaptopCode, FaCheckCircle, FaAward, FaGithub, FaLayerGroup } from 'react-icons/fa';
-import SectionHeading from './SectionHeading';
+import { FaGraduationCap, FaBriefcase, FaCode, FaCheckCircle, FaAward, FaGithub } from 'react-icons/fa';
+import SectionHeading from './SectionHeading.jsx';
+import { useGitHubProfile } from '../hooks/useGitHubProfile.js';
+import { resolveAboutGitHubStat } from '../services/githubUiState.js';
 
-const stats = [
-  { count: 12, suffix: '+', label: 'Projects Completed', icon: <FaCode className="text-cyan-400" /> },
-  { count: 73, suffix: '+', label: 'GitHub Repositories', icon: <FaGithub className="text-indigo-400" /> },
-  { count: 4, suffix: '+', label: 'Certifications', icon: <FaAward className="text-purple-400" /> },
-  { count: 100, suffix: '%', label: 'Code Dedication', icon: <FaCheckCircle className="text-emerald-400" /> },
+const staticStats = [
+  { id: 'projects', count: 12, suffix: '+', label: 'Projects Completed', icon: <FaCode className="text-cyan-400" /> },
+  { id: 'certifications', count: 4, suffix: '+', label: 'Certifications', icon: <FaAward className="text-purple-400" /> },
+  { id: 'dedication', count: 100, suffix: '%', label: 'Code Dedication', icon: <FaCheckCircle className="text-emerald-400" /> },
 ];
 
 const highlights = [
@@ -28,45 +29,66 @@ const highlights = [
   },
 ];
 
-export default function AboutSection() {
-  const [counts, setCounts] = useState(stats.map(() => 0));
-  const statsRef = useRef(null);
-  const hasAnimatedRef = useRef(false);
+export function AboutSectionView({
+  profileState = { status: 'loading', profile: null, error: '' },
+  staticCounts = staticStats.map((stat) => stat.count),
+  animatedRepoCount,
+  statsRef,
+}) {
+  const githubStat = resolveAboutGitHubStat(profileState);
+  const displayedRepoCount = animatedRepoCount !== undefined ? animatedRepoCount : githubStat.count;
 
-  useEffect(() => {
-    const node = statsRef.current;
-    if (!node) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting && !hasAnimatedRef.current) {
-          hasAnimatedRef.current = true;
-          stats.forEach((stat, idx) => {
-            const duration = 1800;
-            const steps = 40;
-            const stepVal = stat.count / steps;
-            let current = 0;
-            const timer = setInterval(() => {
-              current += stepVal;
-              if (current >= stat.count) {
-                current = stat.count;
-                clearInterval(timer);
-              }
-              setCounts((prev) => {
-                const next = [...prev];
-                next[idx] = Math.floor(current);
-                return next;
-              });
-            }, duration / steps);
-          });
-        }
-      },
-      { threshold: 0.3 }
-    );
-
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
+  const cards = [
+    {
+      key: staticStats[0].id,
+      icon: staticStats[0].icon,
+      label: staticStats[0].label,
+      content: (
+        <>
+          {staticCounts[0] ?? 0}
+          <span className="text-cyan-400">{staticStats[0].suffix}</span>
+        </>
+      ),
+    },
+    {
+      key: 'public-github-repos',
+      icon: <FaGithub className="text-indigo-400" />,
+      label: 'Public GitHub Repos',
+      content: githubStat.mode === 'loading' ? (
+        <span
+          role="status"
+          aria-label="Loading public repository count"
+          className="inline-block h-8 sm:h-9 w-16 animate-pulse rounded-lg bg-white/10 align-middle motion-reduce:animate-none"
+        />
+      ) : githubStat.mode === 'ready' ? (
+        <span>{displayedRepoCount}</span>
+      ) : (
+        <span className="text-base sm:text-xl font-semibold text-slate-400">Unavailable</span>
+      ),
+    },
+    {
+      key: staticStats[1].id,
+      icon: staticStats[1].icon,
+      label: staticStats[1].label,
+      content: (
+        <>
+          {staticCounts[1] ?? 0}
+          <span className="text-cyan-400">{staticStats[1].suffix}</span>
+        </>
+      ),
+    },
+    {
+      key: staticStats[2].id,
+      icon: staticStats[2].icon,
+      label: staticStats[2].label,
+      content: (
+        <>
+          {staticCounts[2] ?? 0}
+          <span className="text-cyan-400">{staticStats[2].suffix}</span>
+        </>
+      ),
+    },
+  ];
 
   return (
     <section id="about" className="relative py-16 sm:py-32 overflow-hidden">
@@ -198,25 +220,130 @@ export default function AboutSection() {
 
         {/* Animated Statistics Counter Section */}
         <div ref={statsRef} className="mt-12 sm:mt-16 grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
-          {stats.map((stat, idx) => (
+          {cards.map((card) => (
             <div
-              key={stat.label}
+              key={card.key}
               className="group relative overflow-hidden rounded-2xl border border-white/10 bg-dark-900/60 p-4 sm:p-6 text-center backdrop-blur-xl shadow-glass transition-all duration-300 hover:-translate-y-1.5 hover:border-indigo-500/40 hover:shadow-card-hover"
             >
               <div className="mx-auto mb-3 flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-lg sm:text-xl transition-transform duration-300 group-hover:scale-110">
-                {stat.icon}
+                {card.icon}
               </div>
               <div className="font-display text-2xl sm:text-3xl md:text-4xl font-extrabold text-white tracking-tight">
-                {counts[idx]}
-                <span className="text-cyan-400">{stat.suffix}</span>
+                {card.content}
               </div>
-              <p className="mt-1 text-[11px] sm:text-sm font-medium text-slate-400">{stat.label}</p>
+              <p className="mt-1 text-[11px] sm:text-sm font-medium text-slate-400">{card.label}</p>
             </div>
           ))}
         </div>
 
       </div>
     </section>
+  );
+}
+
+export default function AboutSection() {
+  const profileState = useGitHubProfile();
+  const [staticCounts, setStaticCounts] = useState(() => staticStats.map(() => 0));
+  const [animatedRepoCount, setAnimatedRepoCount] = useState(null);
+  const [hasIntersected, setHasIntersected] = useState(false);
+  const statsRef = useRef(null);
+  const animatedStaticRef = useRef(false);
+  const animatedRepoDoneRef = useRef(false);
+
+  const githubStat = resolveAboutGitHubStat(profileState);
+
+  useEffect(() => {
+    const node = statsRef.current;
+    if (!node) return undefined;
+
+    if (typeof IntersectionObserver === 'undefined') {
+      setHasIntersected(true);
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setHasIntersected(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.3 }
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!hasIntersected || animatedStaticRef.current) return undefined;
+    animatedStaticRef.current = true;
+
+    const timers = [];
+    staticStats.forEach((stat, idx) => {
+      const duration = 1800;
+      const steps = 40;
+      const stepVal = stat.count / steps;
+      let current = 0;
+      const timer = setInterval(() => {
+        current += stepVal;
+        if (current >= stat.count) {
+          current = stat.count;
+          clearInterval(timer);
+        }
+        setStaticCounts((prev) => {
+          const next = [...prev];
+          next[idx] = Math.floor(current);
+          return next;
+        });
+      }, duration / steps);
+      timers.push(timer);
+    });
+
+    return () => {
+      timers.forEach((timer) => clearInterval(timer));
+    };
+  }, [hasIntersected]);
+
+  useEffect(() => {
+    if (!hasIntersected || githubStat.mode !== 'ready') return undefined;
+
+    const targetCount = githubStat.count;
+    if (animatedRepoDoneRef.current) {
+      setAnimatedRepoCount(targetCount);
+      return undefined;
+    }
+    if (targetCount === 0) {
+      animatedRepoDoneRef.current = true;
+      setAnimatedRepoCount(0);
+      return undefined;
+    }
+
+    const duration = 1400;
+    const steps = 32;
+    const stepVal = targetCount / steps;
+    let current = 0;
+    setAnimatedRepoCount(0);
+    const timer = setInterval(() => {
+      current += stepVal;
+      if (current >= targetCount) {
+        current = targetCount;
+        animatedRepoDoneRef.current = true;
+        clearInterval(timer);
+      }
+      setAnimatedRepoCount(Math.floor(current));
+    }, duration / steps);
+
+    return () => clearInterval(timer);
+  }, [hasIntersected, githubStat.mode, githubStat.count]);
+
+  return (
+    <AboutSectionView
+      profileState={profileState}
+      staticCounts={staticCounts}
+      animatedRepoCount={githubStat.mode === 'ready' ? (animatedRepoCount ?? githubStat.count) : null}
+      statsRef={statsRef}
+    />
   );
 }
 

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   FaEnvelope,
   FaPhoneAlt,
@@ -10,9 +10,17 @@ import {
   FaCheck,
   FaCopy,
 } from 'react-icons/fa';
-import SectionHeading from './SectionHeading';
+import SectionHeading from './SectionHeading.jsx';
+import { useGitHubProfile } from '../hooks/useGitHubProfile.js';
+import { messageService } from '../services/messageService';
+import {
+  applyContactSubmissionOutcome,
+  createSubmissionGate,
+  runContactSubmission,
+} from '../services/messageUiState';
 
 export default function ContactSection() {
+  const { safeProfileUrl } = useGitHubProfile({ autoFetch: false });
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -22,7 +30,10 @@ export default function ContactSection() {
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState(null); // 'success' | 'error' | null
+  const [submitError, setSubmitError] = useState('');
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const submissionGate = useRef(null);
+  if (!submissionGate.current) submissionGate.current = createSubmissionGate();
 
   const handleCopyEmail = () => {
     navigator.clipboard.writeText('ritaakterlaboni4@gmail.com');
@@ -33,46 +44,69 @@ export default function ContactSection() {
   const validate = () => {
     const errs = {};
     if (!formData.name.trim()) errs.name = 'Please provide your name.';
+    else if ([...formData.name.trim()].length > 100) errs.name = 'Name must be 100 characters or fewer.';
     if (!formData.email.trim()) {
       errs.email = 'Please provide your email address.';
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
       errs.email = 'Please enter a valid email address.';
-    }
+    } else if ([...formData.email.trim()].length > 254) errs.email = 'Email must be 254 characters or fewer.';
     if (!formData.subject.trim()) errs.subject = 'Please enter a subject.';
+    else if ([...formData.subject.trim()].length > 150) errs.subject = 'Subject must be 150 characters or fewer.';
     if (!formData.message.trim()) {
       errs.message = 'Please write a message.';
     } else if (formData.message.trim().length < 10) {
       errs.message = 'Message must be at least 10 characters long.';
-    }
+    } else if ([...formData.message.trim()].length > 5000) errs.message = 'Message must be 5000 characters or fewer.';
     return errs;
   };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
+    setSubmitStatus(null);
+    setSubmitError('');
     if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: null }));
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submissionGate.current.isPending()) return;
     const validationErrors = validate();
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       return;
     }
 
-    setIsSubmitting(true);
+    const submittedFields = {
+      name: formData.name.trim(),
+      email: formData.email.trim(),
+      subject: formData.subject.trim(),
+      message: formData.message.trim(),
+    };
     setSubmitStatus(null);
+    setSubmitError('');
 
-    // Simulate reliable dispatch
-    setTimeout(() => {
-      setIsSubmitting(false);
-      setSubmitStatus('success');
-      setFormData({ name: '', email: '', subject: '', message: '' });
+    const outcome = await submissionGate.current.run(async () => {
+      setIsSubmitting(true);
+      try {
+        return await runContactSubmission(submittedFields, (fields) =>
+          messageService.submitContactMessage(fields)
+        );
+      } finally {
+        setIsSubmitting(false);
+      }
+    });
+
+    if (!outcome.started) return;
+    const nextState = applyContactSubmissionOutcome(submittedFields, outcome.value);
+    setFormData(nextState.formData);
+    setSubmitStatus(nextState.submitStatus);
+    setSubmitError(nextState.submitError);
+    if (nextState.submitStatus === 'success') {
       setTimeout(() => setSubmitStatus(null), 6000);
-    }, 900);
+    }
   };
 
   return (
@@ -125,6 +159,7 @@ export default function ContactSection() {
                     type="button"
                     onClick={handleCopyEmail}
                     title="Copy Email"
+                    aria-label="Copy email address"
                     className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-slate-400 transition-all hover:bg-white/10 hover:text-white"
                   >
                     {copiedEmail ? <FaCheck className="text-emerald-400 text-xs" /> : <FaCopy className="text-xs" />}
@@ -168,9 +203,9 @@ export default function ContactSection() {
                 </span>
                 <div className="flex gap-3">
                   <a
-                    href="https://github.com/Ritaakterlaboni/"
+                    href={safeProfileUrl}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     aria-label="GitHub"
                     className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-dark-950 text-slate-300 transition-all hover:border-indigo-500 hover:bg-indigo-600 hover:text-white hover:scale-105"
                   >
@@ -186,7 +221,7 @@ export default function ContactSection() {
                     <FaLinkedinIn />
                   </a>
                   <a
-                    href="https://www.facebook.com/Rita Akter"
+                    href="https://www.facebook.com/ritaakterlaboni"
                     target="_blank"
                     rel="noreferrer"
                     aria-label="Facebook"
@@ -215,9 +250,15 @@ export default function ContactSection() {
                     <FaCheck />
                   </span>
                   <div>
-                    <p className="font-semibold text-sm text-white">Message dispatched successfully!</p>
-                    <p className="text-xs text-emerald-300/80">Thank you Rita Akter Laboni will reply shortly.</p>
+                    <p className="font-semibold text-sm text-white">Message sent successfully!</p>
+                    <p className="contact-success-subtext text-xs text-emerald-300">Thank you. Your message has been received.</p>
                   </div>
+                </div>
+              )}
+
+              {submitStatus === 'error' && (
+                <div className="mb-6 rounded-2xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-200" role="alert">
+                  {submitError}
                 </div>
               )}
 
@@ -232,6 +273,7 @@ export default function ContactSection() {
                       id="name"
                       type="text"
                       name="name"
+                      maxLength={100}
                       value={formData.name}
                       onChange={handleChange}
                       placeholder="e.g. Alex Morgan"
@@ -251,6 +293,7 @@ export default function ContactSection() {
                       id="email"
                       type="email"
                       name="email"
+                      maxLength={254}
                       value={formData.email}
                       onChange={handleChange}
                       placeholder="e.g. alex@company.com"
@@ -271,6 +314,7 @@ export default function ContactSection() {
                     id="subject"
                     type="text"
                     name="subject"
+                    maxLength={150}
                     value={formData.subject}
                     onChange={handleChange}
                     placeholder="e.g. Frontend Developer Role / Web Project Inquiry"
@@ -289,6 +333,7 @@ export default function ContactSection() {
                   <textarea
                     id="message"
                     name="message"
+                    maxLength={5000}
                     rows={5}
                     value={formData.message}
                     onChange={handleChange}
@@ -304,6 +349,7 @@ export default function ContactSection() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
+                  aria-busy={isSubmitting}
                   className="w-full inline-flex items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 py-4 font-semibold text-white shadow-glow-indigo transition-all duration-300 hover:from-blue-500 hover:to-purple-500 hover:scale-[1.01] active:scale-[0.99] disabled:opacity-50"
                 >
                   {isSubmitting ? (

@@ -15,7 +15,7 @@ export default function HomeSection({ displayedText }) {
               I am Rita Akter Laboni. My expertise is in creating & designing websites with responsive. Creative Frontend Developer with a passion for building responsive, user-friendly websites and web applications.
             </p>
             <div className="mt-4 flex flex-wrap gap-3">
-              <a href="https://www.facebook.com/Rita Akter" target="_blank" rel="noreferrer" className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)] bg-[#12141b] text-slate-100 transition hover:-translate-y-0.5 hover:border-[var(--brand)] hover:text-[var(--brand)]">
+              <a href="https://www.facebook.com/ritaakterlaboni" target="_blank" rel="noreferrer" className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)] bg-[#12141b] text-slate-100 transition hover:-translate-y-0.5 hover:border-[var(--brand)] hover:text-[var(--brand)]">
                 <FaFacebookF />
               </a>
               <a href="https://github.com/Ritaakterlaboni/" target="_blank" rel="noreferrer" className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)] bg-[#12141b] text-slate-100 transition hover:-translate-y-0.5 hover:border-[var(--brand)] hover:text-[var(--brand)]">

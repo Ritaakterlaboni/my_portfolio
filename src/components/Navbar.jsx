@@ -1,8 +1,16 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { FaFacebookF, FaBars, FaTimes, FaArrowRight } from 'react-icons/fa';
 import { Moon, Sun } from 'lucide-react';
 import { useTheme } from './ThemeProvider';
+import BrandLogo from './BrandLogo';
+import {
+  focusDialogStart,
+  keepFocusInsideDialog,
+  restoreDialogTriggerFocus,
+  trapDialogKeyboard,
+} from '../services/dialogFocus.js';
 
 const navItems = [
   { id: 'home', label: 'Home' },
@@ -35,9 +43,13 @@ export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
+  const mobileMenuTriggerRef = useRef(null);
+  const mobileDrawerRef = useRef(null);
+  const hasOpenedMobileMenuRef = useRef(false);
   const location = useLocation();
   const navigate = useNavigate();
-  const isAuthRoute = location.pathname === '/login' || location.pathname === '/signup';
+  const isAuthRoute = location.pathname === '/login';
+  const isBlogRoute = location.pathname === '/blog' || location.pathname.startsWith('/blog/');
   const isDashboardRoute = location.pathname === '/admin/dashboard';
 
   useEffect(() => {
@@ -67,21 +79,78 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, [location.pathname]);
 
+  useEffect(() => {
+    if (!isMobileMenuOpen) {
+      if (hasOpenedMobileMenuRef.current) {
+        hasOpenedMobileMenuRef.current = false;
+        restoreDialogTriggerFocus(mobileMenuTriggerRef.current);
+      }
+      return undefined;
+    }
+
+    hasOpenedMobileMenuRef.current = true;
+    const previousOverflow = document.body.style.overflow;
+    const previousPaddingRight = document.body.style.paddingRight;
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+    const drawer = mobileDrawerRef.current;
+
+    document.body.style.overflow = 'hidden';
+    if (scrollbarWidth > 0) {
+      document.body.style.paddingRight = `${scrollbarWidth}px`;
+    }
+
+    const handleKeyDown = (event) => {
+      trapDialogKeyboard(event, drawer, document.activeElement, () => setIsMobileMenuOpen(false));
+    };
+
+    const handleFocusIn = (event) => {
+      keepFocusInsideDialog(drawer, event.target);
+    };
+
+    const handleResize = () => {
+      if (window.innerWidth >= 1024) {
+        setIsMobileMenuOpen(false);
+      }
+    };
+
+    focusDialogStart(drawer);
+    document.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('focusin', handleFocusIn, true);
+    window.addEventListener('resize', handleResize);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.body.style.paddingRight = previousPaddingRight;
+      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('focusin', handleFocusIn, true);
+      window.removeEventListener('resize', handleResize);
+    };
+  }, [isMobileMenuOpen]);
+
   const scrollTo = (id) => {
+    const wasOpen = isMobileMenuOpen;
     setIsMobileMenuOpen(false);
     if (location.pathname !== '/') {
       navigate('/', { state: { scrollTo: id } });
       return;
     }
-    const element = document.getElementById(id);
-    if (element) {
-      const topOffset = document.querySelector('header > div').getBoundingClientRect().height + 29;
-      const elementPosition = element.getBoundingClientRect().top;
-      const offsetPosition = elementPosition + window.pageYOffset - topOffset;
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: 'smooth',
-      });
+    const performScroll = () => {
+      const element = document.getElementById(id);
+      if (element) {
+        const headerBar = document.querySelector('header > div');
+        const topOffset = headerBar ? headerBar.getBoundingClientRect().height + 29 : 96;
+        const elementPosition = element.getBoundingClientRect().top;
+        const offsetPosition = elementPosition + window.pageYOffset - topOffset;
+        window.scrollTo({
+          top: offsetPosition,
+          behavior: 'smooth',
+        });
+      }
+    };
+    if (wasOpen) {
+      requestAnimationFrame(() => requestAnimationFrame(performScroll));
+    } else {
+      performScroll();
     }
   };
 
@@ -95,32 +164,13 @@ export default function Navbar() {
     >
       <div className="mx-auto flex w-[min(1240px,92%)] items-center justify-between">
         {/* Brand Logo */}
-        <a
-          href="#home"
+        <BrandLogo
+          className="shrink-0"
           onClick={(e) => {
             e.preventDefault();
             scrollTo('home');
           }}
-          className="group flex items-center gap-3"
-          aria-label="Rita Akter Laboni Portfolio"
-        >
-          <div className="navbar-brand-logo relative flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-2xl bg-transparent p-0 shadow-glow-indigo transition-transform duration-300 group-hover:scale-105">
-            <img
-              src="/images/mylogo-removebg-preview.png"
-              alt="Rita Akter Laboni logo"
-              className="navbar-brand-image h-full w-full object-contain p-1"
-            />
-            <span className="navbar-status-dot absolute -bottom-1 -right-1 h-3 w-3 rounded-full border-2 border-dark-950 bg-emerald-400" />
-          </div>
-          <div className="flex flex-col">
-            <span className="font-display text-base sm:text-lg font-bold tracking-tight text-white group-hover:text-cyan-300 transition-colors">
-              Rita Akter
-            </span>
-            <span className="text-[10px] font-mono uppercase tracking-widest text-slate-400">
-              MERN Developer
-            </span>
-          </div>
-        </a>
+        />
 
         {/* Desktop Navigation Links */}
         <nav className="hidden lg:block">
@@ -132,7 +182,7 @@ export default function Navbar() {
                   <button
                     type="button"
                     onClick={() => scrollTo(item.id)}
-                    className={`relative rounded-full px-3 xl:px-4 py-2 text-xs font-semibold tracking-wide transition-all duration-300 ${
+                    className={`relative whitespace-nowrap rounded-full px-2 xl:px-3.5 py-2 text-xs font-semibold tracking-wide transition-all duration-300 ${
                       isActive
                         ? 'text-white'
                         : 'text-slate-400 hover:text-slate-100'
@@ -148,9 +198,26 @@ export default function Navbar() {
             })}
             <li>
               <Link
+                to="/blog"
+                onClick={() => setIsMobileMenuOpen(false)}
+                aria-current={isBlogRoute ? 'page' : undefined}
+                className={`relative block whitespace-nowrap rounded-full px-2 xl:px-3.5 py-2 text-xs font-semibold tracking-wide transition-all duration-300 ${
+                  isBlogRoute
+                    ? 'text-white'
+                    : 'text-slate-400 hover:text-slate-100'
+                }`}
+              >
+                {isBlogRoute && (
+                  <span className="absolute inset-0 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 shadow-glow-indigo -z-10" />
+                )}
+                Blog
+              </Link>
+            </li>
+            <li>
+              <Link
                 to="/admin/dashboard"
                 onClick={() => setIsMobileMenuOpen(false)}
-                className={`relative block rounded-full px-3 xl:px-4 py-2 text-xs font-semibold tracking-wide transition-all duration-300 ${
+                className={`relative block whitespace-nowrap rounded-full px-2 xl:px-3.5 py-2 text-xs font-semibold tracking-wide transition-all duration-300 ${
                   isDashboardRoute
                     ? 'text-white'
                     : 'text-slate-400 hover:text-slate-100'
@@ -166,7 +233,7 @@ export default function Navbar() {
               <Link
                 to="/login"
                 onClick={() => setIsMobileMenuOpen(false)}
-                className={`relative block rounded-full px-3 xl:px-4 py-2 text-xs font-semibold tracking-wide transition-all duration-300 ${
+                className={`relative block whitespace-nowrap rounded-full px-2 xl:px-3.5 py-2 text-xs font-semibold tracking-wide transition-all duration-300 ${
                   isAuthRoute
                     ? 'text-white'
                     : 'text-slate-400 hover:text-slate-100'
@@ -182,7 +249,7 @@ export default function Navbar() {
         </nav>
 
         {/* Header Right Actions */}
-        <div className="hidden lg:flex items-center gap-4">
+        <div className="hidden lg:flex shrink-0 items-center gap-3 xl:gap-4">
           <div className="flex items-center gap-2 border-r border-white/10 pr-4">
             <ThemeToggle className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-dark-900/80 text-slate-400 transition-all hover:border-indigo-500/40 hover:bg-indigo-600/20 hover:text-white hover:scale-105" />
           </div>
@@ -199,95 +266,153 @@ export default function Navbar() {
 
         {/* Mobile Hamburger Button */}
         <button
+          ref={mobileMenuTriggerRef}
           type="button"
-          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          aria-label="Toggle Navigation Menu"
+          onClick={() => setIsMobileMenuOpen((open) => !open)}
+          aria-label={isMobileMenuOpen ? 'Close Navigation Menu' : 'Open Navigation Menu'}
+          aria-expanded={isMobileMenuOpen}
+          aria-controls="mobile-navigation-drawer"
           className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-dark-900/80 text-slate-200 shadow-sm backdrop-blur-md lg:hidden transition-colors hover:text-white hover:border-white/20"
         >
           {isMobileMenuOpen ? <FaTimes className="text-base" /> : <FaBars className="text-base" />}
         </button>
       </div>
 
-      {/* Mobile Drawer Menu */}
-      <div
-        className={`lg:hidden transition-all duration-300 ${
-          isMobileMenuOpen ? 'max-h-[85vh] overflow-y-auto border-b border-white/10 bg-dark-950/95 backdrop-blur-2xl shadow-elevated' : 'max-h-0 overflow-hidden'
-        }`}
-      >
-        <div className="mx-auto w-[min(1240px,92%)] py-5">
-          <ul className="flex flex-col gap-1.5">
-            {navItems.map((item) => {
-              const isActive = activeSection === item.id;
-              return (
-                <li key={item.id}>
-                  <button
-                    type="button"
-                    onClick={() => scrollTo(item.id)}
-                    className={`flex w-full items-center justify-between rounded-xl px-4 py-3 text-sm font-medium transition-all ${
-                      isActive
-                        ? 'bg-gradient-to-r from-blue-600/20 to-indigo-600/20 text-cyan-300 border border-indigo-500/30 font-semibold'
-                        : 'text-slate-300 hover:bg-white/5 hover:text-white'
+      {/* Full-Viewport Mobile Navigation Drawer (portaled outside header stacking context) */}
+      {isMobileMenuOpen && typeof document !== 'undefined' && createPortal(
+        <div
+          ref={mobileDrawerRef}
+          id="mobile-navigation-drawer"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Mobile navigation menu"
+          className="mobile-drawer fixed inset-0 z-[100] flex flex-col lg:hidden"
+        >
+          {/* Drawer Header */}
+          <div className="mobile-drawer-header shrink-0">
+            <div className="mx-auto flex w-[min(1240px,92%)] items-center justify-between py-4">
+              <BrandLogo
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollTo('home');
+                }}
+              />
+              <button
+                type="button"
+                onClick={() => setIsMobileMenuOpen(false)}
+                aria-label="Close Navigation Menu"
+                className="mobile-drawer-close flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors"
+              >
+                <FaTimes className="text-base" />
+              </button>
+            </div>
+          </div>
+
+          {/* Scrollable Navigation Links */}
+          <nav
+            aria-label="Mobile Navigation"
+            className="mobile-drawer-scroll flex-1 min-h-0 overflow-y-auto overscroll-contain"
+          >
+            <div className="mx-auto w-[min(1240px,92%)] py-5">
+              <ul className="flex flex-col gap-2">
+                {navItems.map((item) => {
+                  const isActive = activeSection === item.id;
+                  return (
+                    <li key={item.id}>
+                      <button
+                        type="button"
+                        onClick={() => scrollTo(item.id)}
+                        aria-current={isActive ? 'true' : undefined}
+                        className={`mobile-drawer-link flex w-full items-center justify-between rounded-xl px-4 py-3 text-sm transition-colors ${
+                          isActive ? 'mobile-drawer-link-active font-semibold' : 'font-medium'
+                        }`}
+                      >
+                        <span>{item.label}</span>
+                        {isActive && (
+                          <span aria-hidden="true" className="mobile-drawer-dot h-2 w-2 rounded-full" />
+                        )}
+                      </button>
+                    </li>
+                  );
+                })}
+                <li>
+                  <Link
+                    to="/blog"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    aria-current={isBlogRoute ? 'page' : undefined}
+                    className={`mobile-drawer-link flex w-full items-center justify-between rounded-xl px-4 py-3 text-sm transition-colors ${
+                      isBlogRoute ? 'mobile-drawer-link-active font-semibold' : 'font-medium'
                     }`}
                   >
-                    <span>{item.label}</span>
-                    {isActive && <span className="h-2 w-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#22d3ee]" />}
-                  </button>
+                    <span>Blog</span>
+                    {isBlogRoute && (
+                      <span aria-hidden="true" className="mobile-drawer-dot h-2 w-2 rounded-full" />
+                    )}
+                  </Link>
                 </li>
-              );
-            })}
-            <li>
-              <Link
-                to="/admin/dashboard"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className={`flex w-full items-center justify-between rounded-xl px-4 py-3 text-sm font-medium transition-all ${
-                  isDashboardRoute
-                    ? 'bg-gradient-to-r from-blue-600/20 to-indigo-600/20 text-cyan-300 border border-indigo-500/30 font-semibold'
-                    : 'text-slate-300 hover:bg-white/5 hover:text-white'
-                }`}
-              >
-                <span>Dashboard</span>
-                {isDashboardRoute && <span className="h-2 w-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#22d3ee]" />}
-              </Link>
-            </li>
-            <li>
-              <Link
-                to="/login"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className={`flex w-full items-center justify-between rounded-xl px-4 py-3 text-sm font-medium transition-all ${
-                  isAuthRoute
-                    ? 'bg-gradient-to-r from-blue-600/20 to-indigo-600/20 text-cyan-300 border border-indigo-500/30 font-semibold'
-                    : 'text-slate-300 hover:bg-white/5 hover:text-white'
-                }`}
-              >
-                <span>Login</span>
-                {isAuthRoute && <span className="h-2 w-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#22d3ee]" />}
-              </Link>
-            </li>
-          </ul>
-
-          <div className="mt-5 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <ThemeToggle className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-slate-300 transition-colors hover:bg-white/10 hover:text-white" />
-              <a
-                href="https://www.facebook.com/Rita Akter"
-                target="_blank"
-                rel="noreferrer"
-                className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-slate-300"
-              >
-                <FaFacebookF />
-              </a>
+                <li>
+                  <Link
+                    to="/admin/dashboard"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    aria-current={isDashboardRoute ? 'page' : undefined}
+                    className={`mobile-drawer-link flex w-full items-center justify-between rounded-xl px-4 py-3 text-sm transition-colors ${
+                      isDashboardRoute ? 'mobile-drawer-link-active font-semibold' : 'font-medium'
+                    }`}
+                  >
+                    <span>Dashboard</span>
+                    {isDashboardRoute && (
+                      <span aria-hidden="true" className="mobile-drawer-dot h-2 w-2 rounded-full" />
+                    )}
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/login"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    aria-current={isAuthRoute ? 'page' : undefined}
+                    className={`mobile-drawer-link flex w-full items-center justify-between rounded-xl px-4 py-3 text-sm transition-colors ${
+                      isAuthRoute ? 'mobile-drawer-link-active font-semibold' : 'font-medium'
+                    }`}
+                  >
+                    <span>Login</span>
+                    {isAuthRoute && (
+                      <span aria-hidden="true" className="mobile-drawer-dot h-2 w-2 rounded-full" />
+                    )}
+                  </Link>
+                </li>
+              </ul>
             </div>
+          </nav>
 
-            <button
-              type="button"
-              onClick={() => scrollTo('contact')}
-              className="flex-1 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 py-3 text-center text-xs font-semibold text-white shadow-glow-indigo"
-            >
-              Get in Touch
-            </button>
+          {/* Drawer Footer Actions (pinned inside drawer) */}
+          <div className="mobile-drawer-footer shrink-0">
+            <div className="mx-auto flex w-[min(1240px,92%)] items-center gap-3 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+              <div className="flex items-center gap-2">
+                <ThemeToggle className="mobile-drawer-action-btn flex h-11 w-11 items-center justify-center rounded-xl transition-colors" />
+                <a
+                  href="https://www.facebook.com/ritaakterlaboni"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="Facebook"
+                  className="mobile-drawer-action-btn flex h-11 w-11 items-center justify-center rounded-xl transition-colors"
+                >
+                  <FaFacebookF className="text-sm" />
+                </a>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => scrollTo('contact')}
+                className="flex-1 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 px-5 py-3 text-sm font-semibold text-white shadow-glow-indigo transition-all hover:from-blue-500 hover:to-purple-500 active:scale-[0.98]"
+              >
+                <span>Get in Touch</span>
+                <FaArrowRight className="text-[11px]" />
+              </button>
+            </div>
           </div>
-        </div>
-      </div>
+        </div>,
+        document.body
+      )}
     </header>
   );
 }

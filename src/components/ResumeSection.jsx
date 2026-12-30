@@ -1,79 +1,52 @@
 import { useState, useRef, useEffect } from 'react';
-import { FaGraduationCap, FaBriefcase, FaCalendarAlt, FaMapMarkerAlt, FaCode } from 'react-icons/fa';
+import { FaGraduationCap, FaBriefcase, FaCalendarAlt, FaMapMarkerAlt, FaDownload, FaPrint, FaChevronDown, FaChevronUp } from 'react-icons/fa';
 import SectionHeading from './SectionHeading';
+import { RESUME_DOWNLOAD_LINK_PROPS } from '../services/resumeDownload.js';
+import { RESUME_PRINT_BUTTON_PROPS, triggerResumePrint } from '../services/resumePrint.js';
+import {
+  getTimelineEventKey,
+  sortTimelineChronologically,
+  timelineEvents,
+  toggleTimelineDetails,
+} from './resumeTimeline.js';
 
-const timelineEvents = [
-  {
-    type: 'education',
-    range: '2025 – Present (Running)',
-    title: 'B.Sc. in Computer Science & Engineering',
-    institution: 'Uttara University',
-    location: 'Dhaka, Bangladesh',
-    description:
-      'Pursuing advanced computer science studies with emphasis on algorithms, data structures, software engineering patterns, and modern web application development.',
-    badge: 'Undergraduate Degree',
-    highlight: true,
-  },
-  {
-    type: 'experience',
-    range: 'May 2024 – August 2025',
-    title: 'Frontend Developer Intern',
-    institution: 'Frontend Development Studio',
-    location: 'Dhaka, Bangladesh',
-    description:
-      'Engineered responsive web applications from complex Figma mockups into clean, modular code using HTML5, CSS3, modern JavaScript, Tailwind CSS, and Bootstrap. Collaborated closely with senior developers and improved cross-browser compatibility.',
-    badge: 'Professional Experience',
-    highlight: true,
-  },
-  {
-    type: 'education',
-    range: '2020 – 2024',
-    title: 'Diploma in Computer Science & Engineering',
-    institution: 'NIET (Narayanganj)',
-    location: 'Narayanganj, Bangladesh',
-    description:
-      'Completed a 4-year technical diploma covering programming fundamentals, database architecture, network systems, and practical web design principles.',
-    badge: 'Technical Diploma',
-    highlight: false,
-  },
-  {
-    type: 'experience',
-    range: '2025 – Present (Running)',
-    title: 'MERN Stack Development Training',
-    institution: 'Creative IT Institute',
-    location: 'Dhaka, Bangladesh',
-    description:
-      'Intensive professional immersion mastering full-stack MERN engineering: React SPA architectures, Node.js server engines, Express middleware, and MongoDB database modeling.',
-    badge: 'Professional Training',
-    highlight: false,
-  },
-];
+const chronologicalTimelineEvents = sortTimelineChronologically(timelineEvents);
 
 export default function ResumeSection() {
   const [activeTab, setActiveTab] = useState('all'); // 'all' | 'experience' | 'education'
-  const [revealedIndices, setRevealedIndices] = useState([]);
+  const [revealedEventKeys, setRevealedEventKeys] = useState([]);
+  const [expandedDetails, setExpandedDetails] = useState({});
   const timelineRef = useRef(null);
 
   const filteredEvents = activeTab === 'all'
-    ? timelineEvents
-    : timelineEvents.filter((e) => e.type === activeTab);
+    ? chronologicalTimelineEvents
+    : chronologicalTimelineEvents.filter((event) => event.type === activeTab);
 
   useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') {
+      setRevealedEventKeys(chronologicalTimelineEvents.map(getTimelineEventKey));
+      return undefined;
+    }
+
+    let revealTimers = [];
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          timelineEvents.forEach((_, idx) => {
-            setTimeout(() => {
-              setRevealedIndices((prev) => (prev.includes(idx) ? prev : [...prev, idx]));
-            }, idx * 220);
-          });
+          revealTimers = chronologicalTimelineEvents.map((event, index) => setTimeout(() => {
+            const eventKey = getTimelineEventKey(event);
+            setRevealedEventKeys((previous) => (previous.includes(eventKey) ? previous : [...previous, eventKey]));
+          }, index * 220));
+          observer.disconnect();
         }
       },
       { threshold: 0.15 }
     );
 
     if (timelineRef.current) observer.observe(timelineRef.current);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      revealTimers.forEach(clearTimeout);
+    };
   }, []);
 
   return (
@@ -82,6 +55,14 @@ export default function ResumeSection() {
       <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[600px] h-[350px] bg-indigo-600/10 blur-[150px] pointer-events-none rounded-full" />
 
       <div className="relative mx-auto w-[min(1240px,92%)]">
+        {/* Print-only applicant header */}
+        <div className="resume-print-header hidden">
+          <p className="font-display text-xl font-bold text-slate-900">Rita Akter Laboni</p>
+          <p className="mt-0.5 text-xs font-medium text-slate-600">
+            MERN Stack &amp; Frontend Developer &middot; ritaakterlaboni4@gmail.com &middot; Demra, Dhaka, Bangladesh
+          </p>
+        </div>
+
         {/* Section Heading */}
         <SectionHeading
           eyebrow="04. Experience & Education"
@@ -92,7 +73,7 @@ export default function ResumeSection() {
         />
 
         {/* Tab Filters */}
-        <div className="mb-10 sm:mb-12 flex items-center justify-center gap-2">
+        <div className="resume-no-print mb-10 sm:mb-12 flex items-center justify-center gap-2">
           <div className="flex flex-wrap justify-center gap-1 sm:inline-flex rounded-2xl sm:rounded-full border border-white/10 bg-dark-900/80 p-1.5 backdrop-blur-xl shadow-glass">
             <button
               type="button"
@@ -133,40 +114,43 @@ export default function ResumeSection() {
         </div>
 
         {/* Timeline Container */}
-        <div ref={timelineRef} className="relative mx-auto max-w-4xl">
+        <div ref={timelineRef} className="resume-timeline-container relative mx-auto max-w-4xl">
           {/* Vertical Glowing Spine (visible on desktop) */}
-          <div className="absolute left-4 md:left-1/2 top-4 bottom-4 w-0.5 -translate-x-1/2 bg-gradient-to-b from-cyan-400 via-indigo-500 to-purple-600 shadow-[0_0_12px_rgba(99,102,241,0.5)]" />
+          <div className="resume-timeline-spine absolute left-4 md:left-1/2 top-4 bottom-4 w-0.5 -translate-x-1/2 bg-gradient-to-b from-cyan-400 via-indigo-500 to-purple-600 shadow-[0_0_12px_rgba(99,102,241,0.5)]" />
 
           {/* Timeline Items */}
-          <div className="space-y-8 sm:space-y-12">
+          <div className="resume-timeline-list space-y-8 sm:space-y-12">
             {filteredEvents.map((item, index) => {
               const isEven = index % 2 === 0;
-              const isRevealed = revealedIndices.includes(index);
+              const eventKey = getTimelineEventKey(item);
+              const detailsId = `${eventKey}-details`;
+              const isExpanded = Boolean(expandedDetails[eventKey]);
+              const isRevealed = revealedEventKeys.includes(eventKey);
 
               return (
                 <div
                   key={`${item.title}-${index}`}
-                  className={`relative flex flex-col md:flex-row items-start transition-all duration-700 ease-out ${
+                  className={`resume-timeline-item relative flex flex-col md:flex-row items-start transition-all duration-700 ease-out ${
                     isRevealed ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
                   } ${isEven ? 'md:flex-row' : 'md:flex-row-reverse'}`}
                 >
                   {/* Content Card Side */}
-                  <div className={`pl-10 md:pl-0 md:w-1/2 md:px-8 w-full min-w-0 ${!isEven ? 'md:translate-x-8' : ''}`}>
-                    <article className="group relative overflow-hidden rounded-3xl border border-white/10 bg-dark-900/70 p-5 sm:p-7 backdrop-blur-xl shadow-glass transition-all duration-300 hover:-translate-y-2 hover:border-indigo-500/50 hover:shadow-card-hover">
+                  <div className={`w-full min-w-0 pl-10 md:w-1/2 ${isEven ? 'md:pl-0 md:pr-8' : 'md:pl-8 md:pr-0'}`}>
+                    <article className="resume-timeline-card group relative overflow-hidden rounded-3xl border border-white/10 bg-dark-900/70 p-5 sm:p-7 backdrop-blur-xl shadow-glass transition-all duration-300 hover:-translate-y-1.5 hover:border-indigo-500/40 hover:shadow-card-hover">
                       
                       {/* Top Badges */}
                       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                        <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3 py-1 text-[11px] font-mono font-semibold text-cyan-300">
+                        <span className="resume-timeline-badge inline-flex items-center gap-1.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3 py-1 text-[11px] font-mono font-semibold text-cyan-300">
                           <FaCalendarAlt className="text-[10px]" />
                           {item.range}
                         </span>
-                        <span className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-0.5 text-[11px] font-medium text-slate-300">
+                        <span className="resume-timeline-pill rounded-lg border border-white/10 bg-white/5 px-2.5 py-0.5 text-[11px] font-medium text-slate-300">
                           {item.badge}
                         </span>
                       </div>
 
                       {/* Title */}
-                      <h3 className="font-display text-lg sm:text-xl font-bold text-white group-hover:text-cyan-300 transition-colors">
+                      <h3 className="font-display text-lg sm:text-xl font-bold text-white group-hover:text-indigo-300 transition-colors">
                         {item.title}
                       </h3>
 
@@ -182,15 +166,28 @@ export default function ResumeSection() {
                         </span>
                       </div>
 
-                      {/* Description */}
-                      <p className="mt-3.5 text-xs sm:text-sm text-slate-300 leading-relaxed font-normal">
-                        {item.description}
-                      </p>
+                      <button
+                        type="button"
+                        aria-expanded={isExpanded}
+                        aria-controls={detailsId}
+                        aria-label={`${isExpanded ? 'Hide' : 'Show'} details for ${item.title}`}
+                        onClick={() => setExpandedDetails((current) => toggleTimelineDetails(current, eventKey))}
+                        className="resume-no-print mt-4 inline-flex min-h-9 items-center gap-2 rounded-lg px-2 text-xs font-semibold text-indigo-200 transition-colors hover:bg-white/5 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400"
+                      >
+                        <span>{isExpanded ? 'Hide details' : 'Show details'}</span>
+                        {isExpanded ? <FaChevronUp aria-hidden="true" className="text-[10px]" /> : <FaChevronDown aria-hidden="true" className="text-[10px]" />}
+                      </button>
+
+                      <div id={detailsId} className="resume-timeline-details" hidden={!isExpanded}>
+                        <p className="mt-3.5 text-xs sm:text-sm text-slate-300 leading-relaxed font-normal">
+                          {item.description}
+                        </p>
+                      </div>
                     </article>
                   </div>
 
                   {/* Center Node Pin */}
-                  <div className="absolute left-4 md:left-1/2 top-6 -translate-x-1/2 z-20 flex h-8 w-8 items-center justify-center rounded-full border-2 border-cyan-400 bg-dark-950 shadow-[0_0_16px_#22d3ee] transition-transform duration-300 hover:scale-125">
+                  <div className="timeline-node absolute left-4 md:left-1/2 top-6 -translate-x-1/2 z-20 flex h-8 w-8 items-center justify-center rounded-full border-2 border-indigo-400 bg-dark-950 transition-transform duration-300 hover:scale-110">
                     {item.type === 'experience' ? (
                       <FaBriefcase className="text-xs text-cyan-300" />
                     ) : (
@@ -204,6 +201,26 @@ export default function ResumeSection() {
               );
             })}
           </div>
+        </div>
+
+        {/* Resume Actions */}
+        <div className="resume-no-print mt-10 sm:mt-12 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+          <a
+            {...RESUME_DOWNLOAD_LINK_PROPS}
+            className="inline-flex min-h-11 items-center justify-center gap-2.5 rounded-xl border border-indigo-400/25 bg-indigo-500/10 px-6 py-3 text-xs sm:text-sm font-semibold text-indigo-100 backdrop-blur-md transition-all duration-300 hover:bg-indigo-500/20 hover:border-indigo-400/50 hover:text-white active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
+          >
+            <FaDownload className="text-xs shrink-0" aria-hidden="true" />
+            <span>Download Resume</span>
+          </a>
+
+          <button
+            {...RESUME_PRINT_BUTTON_PROPS}
+            onClick={() => triggerResumePrint()}
+            className="inline-flex min-h-11 items-center justify-center gap-2.5 rounded-xl border border-white/15 bg-white/5 px-6 py-3 text-xs sm:text-sm font-semibold text-slate-200 backdrop-blur-md transition-all duration-300 hover:bg-white/10 hover:border-indigo-400/50 hover:text-white active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
+          >
+            <FaPrint className="text-xs shrink-0" aria-hidden="true" />
+            <span>Print Resume</span>
+          </button>
         </div>
 
       </div>

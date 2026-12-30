@@ -1,28 +1,25 @@
 import { useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { getAuthErrorMessage, signOutUser } from '../../services/authService';
+import { getAuthErrorMessage } from '../../services/authService';
+import { useAuth } from '../../context/AuthContext';
 import {
-  BarChart3,
-  BriefcaseBusiness,
-  GraduationCap,
+  BookOpen,
+  Layers,
   LayoutDashboard,
   LogOut,
   Menu,
   MessageSquare,
-  Settings,
+  FolderKanban,
   Sparkles,
-  Wrench,
   X,
 } from 'lucide-react';
 
 const navigationItems = [
   { label: 'Dashboard', icon: LayoutDashboard, to: '/admin/dashboard' },
-  { label: 'Projects', icon: BriefcaseBusiness, to: '/admin/projects' },
-  { label: 'Skills', icon: Wrench, to: '/admin/skills' },
-  { label: 'Education', icon: GraduationCap, to: '/admin/education' },
-  { label: 'Experience', icon: BarChart3, to: '/admin/experience' },
-  { label: 'Messages', icon: MessageSquare, to: '/admin/messages', badge: '8' },
-  { label: 'Settings', icon: Settings, to: '/admin/settings' },
+  { label: 'Messages', icon: MessageSquare, to: '/admin/messages' },
+  { label: 'Projects', icon: FolderKanban, to: '/admin/projects' },
+  { label: 'Skills', icon: Layers, to: '/admin/skills' },
+  { label: 'Blog', icon: BookOpen, to: '/admin/blog' },
 ];
 
 function AdminSidebar({ isOpen, onClose, onLogout, isLoggingOut, logoutError }) {
@@ -119,9 +116,9 @@ function AdminSidebar({ isOpen, onClose, onLogout, isLoggingOut, logoutError }) 
             <div className="mb-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white/[0.07] text-indigo-200">
               <Sparkles className="h-4 w-4" />
             </div>
-            <p className="text-xs font-semibold text-slate-200">Portfolio control center</p>
+            <p className="text-xs font-semibold text-slate-200">Contact message inbox</p>
             <p className="mt-1 text-[11px] leading-relaxed text-slate-500">
-              Keep your professional profile up to date.
+              Review and manage messages from your portfolio.
             </p>
           </div>
           <button
@@ -145,9 +142,16 @@ function AdminSidebar({ isOpen, onClose, onLogout, isLoggingOut, logoutError }) 
   );
 }
 
-function AdminTopbar({ onMenuClick }) {
+function AdminTopbar({ onMenuClick, user }) {
   const { pathname } = useLocation();
   const currentPage = navigationItems.find(({ to }) => to === pathname)?.label || 'Dashboard';
+  const displayName = user?.name || user?.email || 'Administrator';
+  const initials = displayName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join('') || 'AD';
 
   return (
     <header className="sticky top-0 z-30 flex h-[76px] items-center justify-between border-b border-white/[0.07] bg-[#080c18]/90 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
@@ -169,25 +173,13 @@ function AdminTopbar({ onMenuClick }) {
       </div>
 
       <div className="flex items-center gap-2 sm:gap-4">
-        <div className="hidden items-center gap-2 rounded-xl border border-white/[0.08] bg-white/[0.025] px-3 py-2 md:flex">
-          <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.6)]" />
-          <span className="text-xs font-medium text-slate-400">All systems normal</span>
-        </div>
         <div className="hidden h-8 w-px bg-white/[0.08] sm:block" />
-        <button
-          type="button"
-          aria-label="Notifications"
-          className="relative rounded-xl border border-white/[0.08] bg-white/[0.03] p-2.5 text-slate-400 transition hover:bg-white/[0.07] hover:text-white"
-        >
-          <MessageSquare className="h-[18px] w-[18px]" />
-          <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-indigo-400 ring-2 ring-[#080c18]" />
-        </button>
         <div className="flex items-center gap-2.5 border-l border-white/[0.08] pl-3 sm:pl-4">
           <div className="flex h-9 w-9 items-center justify-center rounded-full border border-indigo-300/20 bg-gradient-to-br from-indigo-400/25 to-cyan-400/15 text-xs font-bold text-indigo-100">
-            RL
+            {initials}
           </div>
           <div className="hidden sm:block">
-            <p className="text-xs font-semibold text-slate-200">Rita Laboni</p>
+            <p className="text-xs font-semibold text-slate-200">{displayName}</p>
             <p className="mt-0.5 text-[10px] text-slate-500">Administrator</p>
           </div>
         </div>
@@ -201,13 +193,14 @@ export default function AdminLayout() {
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState(null);
   const navigate = useNavigate();
+  const { user, logout } = useAuth();
 
   const handleLogout = async () => {
     setIsLoggingOut(true);
     setLogoutError(null);
 
     try {
-      await signOutUser();
+      await logout();
       navigate('/login', { replace: true });
     } catch (error) {
       setLogoutError(getAuthErrorMessage(error, 'sign out'));
@@ -226,7 +219,7 @@ export default function AdminLayout() {
         logoutError={logoutError}
       />
       <div className="min-h-screen lg:pl-64">
-        <AdminTopbar onMenuClick={() => setIsSidebarOpen(true)} />
+        <AdminTopbar onMenuClick={() => setIsSidebarOpen(true)} user={user} />
         <main className="mx-auto w-full max-w-[1500px] px-4 py-7 sm:px-6 sm:py-9 lg:px-8">
           <Outlet />
         </main>

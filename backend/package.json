@@ -1,0 +1,42 @@
+{
+  "name": "my-portfolio-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nodemon src/server.js",
+    "start": "node src/server.js",
+    "admin:bootstrap": "node src/scripts/bootstrapAdmin.js",
+    "cleanup:staged-project-uploads": "node src/scripts/cleanupStagedProjectUploads.js",
+    "cleanup:staged-blog-uploads": "node src/scripts/cleanupStagedBlogUploads.js",
+    "skills:seed": "node src/scripts/seedPortfolioSkills.js",
+    "test": "node --test src/tests/auth.unit.test.js src/tests/messages.test.js src/tests/adminMessages.test.js src/tests/adminAnalytics.test.js src/tests/publicViews.test.js src/tests/githubService.test.js src/tests/githubRoutes.test.js src/tests/projects.unit.test.js src/tests/cloudinaryService.test.js src/tests/projectUploads.test.js src/tests/projectAssetCleanup.test.js src/tests/projectAssetLifecycle.test.js src/tests/blog.unit.test.js src/tests/blogContent.test.js src/tests/blogCloudinaryService.test.js src/tests/blogAssetLifecycle.test.js src/tests/skills.unit.test.js src/tests/skillsSeed.unit.test.js src/tests/testDnsSetup.test.js src/tests/testDatabaseCleanup.unit.test.js",
+    "test:unit": "node --test src/tests/auth.unit.test.js src/tests/messages.test.js src/tests/adminMessages.test.js src/tests/adminAnalytics.test.js src/tests/publicViews.test.js src/tests/githubService.test.js src/tests/githubRoutes.test.js src/tests/projects.unit.test.js src/tests/cloudinaryService.test.js src/tests/projectUploads.test.js src/tests/projectAssetCleanup.test.js src/tests/projectAssetLifecycle.test.js src/tests/blog.unit.test.js src/tests/blogContent.test.js src/tests/blogCloudinaryService.test.js src/tests/blogAssetLifecycle.test.js src/tests/skills.unit.test.js src/tests/skillsSeed.unit.test.js src/tests/testDnsSetup.test.js src/tests/testDatabaseCleanup.unit.test.js",
+    "test:auth": "node --test src/tests/auth.unit.test.js",
+    "test:auth:integration": "node --test src/tests/auth.test.js",
+    "test:messages": "node --test src/tests/messages.test.js src/tests/adminMessages.test.js",
+    "test:blog": "node --test src/tests/blog.unit.test.js src/tests/blogContent.test.js src/tests/blogCloudinaryService.test.js src/tests/blogAssetLifecycle.test.js",
+    "test:blog:integration": "node --test src/tests/blog.integration.test.js",
+    "test:skills": "node --test src/tests/skills.unit.test.js src/tests/skillsSeed.unit.test.js",
+    "test:skills:integration": "node --test src/tests/skills.integration.test.js",
+    "test:github": "node --test src/tests/githubService.test.js src/tests/githubRoutes.test.js",
+    "test:projects": "node --test src/tests/projects.unit.test.js src/tests/cloudinaryService.test.js src/tests/projectUploads.test.js src/tests/projectAssetCleanup.test.js src/tests/projectAssetLifecycle.test.js",
+    "test:messages:integration": "node --test src/tests/messages.integration.test.js",
+    "test:integration": "node --test src/tests/auth.test.js src/tests/messages.integration.test.js src/tests/projects.integration.test.js src/tests/blog.integration.test.js src/tests/skills.integration.test.js"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cloudinary": "^2.12.1",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.13.6"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}

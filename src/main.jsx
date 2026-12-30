@@ -7,11 +7,11 @@ import { ThemeProvider } from './components/ThemeProvider';
 import './index.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
-  <ThemeProvider>
-    <AuthProvider>
-      <BrowserRouter>
+  <BrowserRouter>
+    <ThemeProvider>
+      <AuthProvider>
         <App />
-      </BrowserRouter>
-    </AuthProvider>
-  </ThemeProvider>
+      </AuthProvider>
+    </ThemeProvider>
+  </BrowserRouter>
 );

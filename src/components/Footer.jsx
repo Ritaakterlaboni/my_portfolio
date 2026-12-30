@@ -1,111 +1,177 @@
-import { FaGithub, FaLinkedinIn, FaFacebookF, FaEnvelope, FaArrowUp } from 'react-icons/fa';
+import { useLocation, useNavigate } from 'react-router-dom';
+import {
+  FaGithub,
+  FaLinkedinIn,
+  FaFacebookF,
+  FaEnvelope,
+  FaArrowUp,
+  FaMapMarkerAlt,
+} from 'react-icons/fa';
+import BrandLogo from './BrandLogo';
+import { useGitHubProfile } from '../hooks/useGitHubProfile.js';
+
+const footerNavItems = [
+  { id: 'home', label: 'Home' },
+  { id: 'about', label: 'About' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'services', label: 'Services' },
+  { id: 'resume', label: 'Experience' },
+  { id: 'portfolio', label: 'Projects' },
+  { id: 'contact', label: 'Contact' },
+];
+
+const staticSocialLinks = [
+  {
+    href: 'https://www.linkedin.com/in/rita-akter-laboni-56a66237a/',
+    label: 'LinkedIn',
+    icon: FaLinkedinIn,
+    external: true,
+  },
+  {
+    href: 'https://www.facebook.com/ritaakterlaboni',
+    label: 'Facebook',
+    icon: FaFacebookF,
+    external: true,
+  },
+  {
+    href: 'mailto:ritaakterlaboni4@gmail.com',
+    label: 'Email',
+    icon: FaEnvelope,
+    external: false,
+  },
+];
 
 export default function Footer() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { safeProfileUrl } = useGitHubProfile({ autoFetch: false });
+
+  const socialLinks = [
+    {
+      href: safeProfileUrl,
+      label: 'GitHub',
+      icon: FaGithub,
+      external: true,
+    },
+    ...staticSocialLinks,
+  ];
+
+  const scrollToSection = (id) => {
+    if (location.pathname !== '/') {
+      navigate('/', { state: { scrollTo: id } });
+      return;
+    }
+
+    const element = document.getElementById(id);
+    if (element) {
+      const headerBar = document.querySelector('header > div');
+      const topOffset = headerBar ? headerBar.getBoundingClientRect().height + 29 : 96;
+      const offsetPosition = element.getBoundingClientRect().top + window.pageYOffset - topOffset;
+      window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
+    }
+  };
+
   const scrollToTop = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth',
-    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
-    <footer className="relative border-t border-white/10 bg-dark-950 pt-16 pb-12 overflow-hidden">
-      {/* Subtle Bottom Ambient Glow */}
-      <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[600px] h-[250px] bg-indigo-600/10 blur-[130px] pointer-events-none rounded-full" />
+    <footer className="portfolio-footer relative overflow-hidden pt-16 pb-10 sm:pt-20 sm:pb-12">
+      <div className="pointer-events-none absolute -bottom-24 left-1/2 h-64 w-[min(640px,90%)] -translate-x-1/2 rounded-full bg-indigo-600/10 blur-[120px] footer-ambient-glow" />
 
       <div className="relative mx-auto w-[min(1240px,92%)]">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-8 pb-12 border-b border-white/10">
-          
-          {/* Brand Info */}
-          <div className="flex flex-col items-center md:items-start text-center md:text-left">
-            <div className="flex items-center gap-3">
-              <img
-                src="/images/mylogo-removebg-preview.png"
-                alt="Rita Akter Laboni logo"
-                className="footer-brand-image h-10 w-10 object-contain"
-              />
-              <span className="font-display text-xl font-bold text-white tracking-tight">
-                Rita Akter
-              </span>
-            </div>
-            <p className="mt-2 text-xs sm:text-sm text-slate-400 max-w-sm">
-              Creative MERN Stack & Frontend Developer crafting scalable web apps and delightful user interfaces.
+        {/* Main Footer Grid */}
+        <div className="footer-divider grid grid-cols-1 gap-10 pb-12 md:grid-cols-2 md:gap-x-10 md:gap-y-10 lg:grid-cols-12 lg:gap-12">
+          {/* Brand Column */}
+          <div className="flex flex-col items-start md:col-span-2 lg:col-span-5">
+            <BrandLogo
+              onClick={(e) => {
+                e.preventDefault();
+                scrollToSection('home');
+              }}
+            />
+            <p className="mt-5 max-w-md text-sm leading-relaxed text-slate-400 lg:max-w-sm">
+              Creative MERN Stack &amp; Frontend Developer crafting scalable web apps and delightful user interfaces.
             </p>
+            <div className="mt-5 inline-flex items-center gap-2 text-xs text-slate-400">
+              <FaMapMarkerAlt className="shrink-0 text-indigo-400" aria-hidden="true" />
+              <span>Demra, Dhaka, Bangladesh</span>
+            </div>
           </div>
 
-          {/* Quick Nav Anchor Links */}
-          <nav aria-label="Footer Navigation">
-            <ul className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 text-xs sm:text-sm font-medium text-slate-400">
-              {['Home', 'About', 'Skills', 'Services', 'Resume', 'Portfolio', 'Contact'].map((item) => (
-                <li key={item}>
-                  <a
-                    href={`#${item.toLowerCase()}`}
-                    className="transition-colors hover:text-cyan-300"
-                  >
-                    {item === 'Resume' ? 'Experience' : item === 'Portfolio' ? 'Projects' : item}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          {/* Navigation Column */}
+          <div className="md:col-span-1 lg:col-span-3">
+            <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-400">
+              Navigation
+            </h3>
+            <nav aria-label="Footer Navigation" className="mt-4">
+              <ul className="grid grid-cols-2 gap-x-6 gap-y-2.5 text-sm">
+                {footerNavItems.map((item) => (
+                  <li key={item.id}>
+                    <a
+                      href={`#${item.id}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        scrollToSection(item.id);
+                      }}
+                      className="footer-nav-link inline-flex items-center rounded-sm py-0.5 font-medium transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-500"
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </div>
 
-          {/* Social Icons & Back to Top */}
-          <div className="flex items-center gap-3">
-            <a
-              href="https://github.com/Ritaakterlaboni/"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="GitHub"
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-slate-400 transition-all hover:bg-indigo-600 hover:text-white hover:border-indigo-500"
-            >
-              <FaGithub className="text-sm" />
-            </a>
-            <a
-              href="https://www.linkedin.com/in/rita-akter-laboni-56a66237a/"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="LinkedIn"
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-slate-400 transition-all hover:bg-indigo-600 hover:text-white hover:border-indigo-500"
-            >
-              <FaLinkedinIn className="text-sm" />
-            </a>
-            <a
-              href="https://www.facebook.com/Rita Akter"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="Facebook"
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-slate-400 transition-all hover:bg-indigo-600 hover:text-white hover:border-indigo-500"
-            >
-              <FaFacebookF className="text-sm" />
-            </a>
+          {/* Connect Column */}
+          <div className="min-w-0 md:col-span-1 lg:col-span-4 lg:justify-self-end">
+            <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-400">
+              Connect
+            </h3>
+            <p className="mt-4 text-sm text-slate-400">
+              Open to full-time roles, freelance projects, and collaborations.
+            </p>
             <a
               href="mailto:ritaakterlaboni4@gmail.com"
-              aria-label="Email"
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-slate-400 transition-all hover:bg-indigo-600 hover:text-white hover:border-indigo-500"
+              className="footer-email-link mt-2.5 inline-flex items-center gap-2 rounded-sm text-sm font-semibold transition-colors duration-200 break-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-500"
             >
-              <FaEnvelope className="text-sm" />
+              <FaEnvelope className="shrink-0 text-xs text-indigo-400" aria-hidden="true" />
+              <span>ritaakterlaboni4@gmail.com</span>
             </a>
 
-            {/* Scroll to Top Button */}
-            <button
-              type="button"
-              onClick={scrollToTop}
-              title="Scroll to Top"
-              className="ml-2 flex h-9 w-9 items-center justify-center rounded-xl border border-indigo-500/40 bg-indigo-600/30 text-cyan-300 transition-all hover:bg-indigo-600 hover:text-white hover:scale-110 shadow-glow-indigo"
-            >
-              <FaArrowUp className="text-xs" />
-            </button>
+            <div className="mt-5 flex flex-wrap items-center gap-2.5">
+              {socialLinks.map(({ href, label, icon: Icon, external }) => (
+                <a
+                  key={label}
+                  href={href}
+                  {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                  aria-label={label}
+                  className="footer-social-btn flex h-10 w-10 items-center justify-center rounded-xl transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
+                >
+                  <Icon className="text-sm" />
+                </a>
+              ))}
+            </div>
           </div>
-
         </div>
 
-        {/* Bottom Copyright & Credit */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left text-xs text-slate-400">
-          <p>
+        {/* Bottom Copyright Bar */}
+        <div className="flex flex-col-reverse items-start justify-between gap-4 pt-8 sm:flex-row sm:items-center">
+          <p className="text-xs text-slate-400">
             &copy; {new Date().getFullYear()} Rita Akter Laboni. All rights reserved.
           </p>
-        </div>
 
+          <button
+            type="button"
+            onClick={scrollToTop}
+            aria-label="Back to top"
+            className="footer-back-to-top group inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
+          >
+            <span>Back to top</span>
+            <FaArrowUp className="text-[10px] transition-transform duration-200 group-hover:-translate-y-0.5" />
+          </button>
+        </div>
       </div>
     </footer>
   );

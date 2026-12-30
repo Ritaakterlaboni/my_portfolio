@@ -1,6 +1,10 @@
-import { FaGithub, FaLinkedinIn, FaFacebookF, FaEnvelope, FaCode, FaArrowRight } from 'react-icons/fa';
+import { FaGithub, FaLinkedinIn, FaFacebookF, FaEnvelope, FaCode, FaArrowRight, FaDownload } from 'react-icons/fa';
 import { SiReact, SiTailwindcss, SiNodedotjs, SiMongodb } from 'react-icons/si';
 import TypewriterEffect from './TypewriterEffect';
+import { BrandMark } from './BrandLogo';
+import { RESUME_DOWNLOAD_LINK_PROPS } from '../services/resumeDownload.js';
+import { useGitHubProfile } from '../hooks/useGitHubProfile.js';
+import { DEFAULT_GITHUB_PROFILE_URL, resolveAboutGitHubStat } from '../services/githubUiState.js';
 
 const roles = [
   'MERN Stack Developer',
@@ -9,7 +13,9 @@ const roles = [
   'UI/UX Craftsman',
 ];
 
-export default function HeroSection() {
+export function HeroSectionView({ profileState = { status: 'loading', profile: null, error: '' } }) {
+  const safeProfileUrl = profileState?.profile?.profileUrl ?? DEFAULT_GITHUB_PROFILE_URL;
+  const githubStat = resolveAboutGitHubStat(profileState);
   return (
     <section id="home" className="relative min-h-screen flex items-center pt-28 pb-16 sm:pb-24 overflow-hidden mesh-bg">
       {/* Background Glowing Ambient Orbs */}
@@ -75,9 +81,17 @@ export default function HeroSection() {
 
               <a
                 href="#contact"
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-5 sm:px-6 py-3 sm:py-3.5 text-xs sm:text-sm font-semibold text-slate-200 backdrop-blur-md transition-all duration-300 hover:bg-white/10 hover:border-white/30 hover:text-white"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-5 sm:px-6 py-3 sm:py-3.5 text-xs sm:text-sm font-semibold text-slate-200 backdrop-blur-md transition-all duration-300 hover:bg-white/10 hover:border-white/30 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
               >
                 <span>Get in Touch</span>
+              </a>
+
+              <a
+                {...RESUME_DOWNLOAD_LINK_PROPS}
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-indigo-400/25 bg-indigo-500/10 px-5 sm:px-6 py-3 sm:py-3.5 text-xs sm:text-sm font-semibold text-indigo-100 backdrop-blur-md transition-all duration-300 hover:bg-indigo-500/20 hover:border-indigo-400/50 hover:text-white active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
+              >
+                <FaDownload className="text-xs shrink-0" aria-hidden="true" />
+                <span>Download Resume</span>
               </a>
             </div>
 
@@ -86,9 +100,9 @@ export default function HeroSection() {
               <div className="flex items-center gap-3">
                 <span className="text-xs font-mono uppercase tracking-wider text-slate-400">Connect:</span>
                 <a
-                  href="https://github.com/Ritaakterlaboni/"
+                  href={safeProfileUrl}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   aria-label="GitHub Profile"
                   className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-dark-900/80 text-slate-300 transition-all hover:border-indigo-500 hover:bg-indigo-600 hover:text-white hover:scale-110"
                 >
@@ -104,7 +118,7 @@ export default function HeroSection() {
                   <FaLinkedinIn className="text-base" />
                 </a>
                 <a
-                  href="https://www.facebook.com/Rita Akter"
+                  href="https://www.facebook.com/ritaakterlaboni"
                   target="_blank"
                   rel="noreferrer"
                   aria-label="Facebook Profile"
@@ -160,12 +174,8 @@ export default function HeroSection() {
                 {/* Profile Visual Banner */}
                 <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-indigo-950/60 via-dark-900 to-purple-950/60 p-4 sm:p-5 mb-4 sm:mb-5">
                   <div className="flex items-center gap-3 sm:gap-4">
-                    <div className="relative h-16 w-16 sm:h-20 sm:w-20 shrink-0 overflow-hidden rounded-2xl border-2 border-indigo-400/50 bg-dark-950 shadow-glow-indigo">
-                      <img
-                        src="/images/mylogo-removebg-preview.png"
-                        alt="Rita Akter Laboni Logo"
-                        className="h-full w-full object-contain p-1 invert"
-                      />
+                    <div className="brand-logo-tile relative h-16 w-16 sm:h-20 sm:w-20 shrink-0 overflow-hidden rounded-2xl">
+                      <BrandMark />
                     </div>
                     <div className="min-w-0">
                       <h2 className="font-display text-base sm:text-lg font-bold text-white truncate">Rita Akter Laboni</h2>
@@ -205,17 +215,25 @@ export default function HeroSection() {
                     <div className="text-[11px] text-slate-400">Personal Projects</div>
                   </div>
                   <div className="rounded-xl border border-white/5 bg-white/[0.03] p-3 backdrop-blur-sm">
-                    <div className="font-display text-xl font-bold text-cyan-300">73+</div>
-                    <div className="text-[11px] text-slate-400">GitHub Repos</div>
+                    {githubStat.mode === 'loading' ? (
+                      <div className="flex h-7 items-center justify-center" role="status" aria-label="Loading public repository count">
+                        <span className="h-5 w-12 animate-pulse rounded-md bg-white/10 motion-reduce:animate-none" />
+                      </div>
+                    ) : githubStat.mode === 'ready' ? (
+                      <div className="font-display text-xl font-bold text-cyan-300">{githubStat.count}</div>
+                    ) : (
+                      <div className="font-display text-sm font-semibold text-slate-400 leading-7">Unavailable</div>
+                    )}
+                    <div className="text-[11px] text-slate-400">Public GitHub Repos</div>
                   </div>
                 </div>
               </div>
 
               {/* Decorative Floating Tech Badges */}
-              <div className="absolute -top-4 right-2 sm:-top-5 sm:-right-4 rounded-2xl border border-indigo-500/40 bg-dark-900/90 p-2.5 sm:p-3 shadow-glow-indigo backdrop-blur-xl animate-float-slow">
+              <div className="absolute -top-4 right-2 sm:-top-5 sm:-right-4 rounded-2xl border border-indigo-500/25 bg-dark-900/90 p-2.5 sm:p-3 shadow-glow-indigo backdrop-blur-xl animate-float-slow">
                 <SiReact className="text-xl sm:text-2xl text-[#61dafb]" />
               </div>
-              <div className="absolute -bottom-4 left-2 sm:-left-4 rounded-2xl border border-purple-500/40 bg-dark-900/90 p-2.5 sm:p-3 shadow-glow-purple backdrop-blur-xl animate-float-reverse">
+              <div className="absolute -bottom-4 left-2 sm:-left-4 rounded-2xl border border-purple-500/25 bg-dark-900/90 p-2.5 sm:p-3 shadow-glow-purple backdrop-blur-xl animate-float-reverse">
                 <SiMongodb className="text-xl sm:text-2xl text-[#47a248]" />
               </div>
 
@@ -226,4 +244,9 @@ export default function HeroSection() {
       </div>
     </section>
   );
+}
+
+export default function HeroSection() {
+  const profileState = useGitHubProfile();
+  return <HeroSectionView profileState={profileState} />;
 }

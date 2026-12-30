@@ -1,20 +1,33 @@
-import { createContext, useContext, useLayoutEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useState } from 'react';
+import {
+  createThemeStateAfterSystemChange,
+  persistThemePreference,
+  readInitialThemeState,
+  subscribeToSystemTheme,
+} from '../services/themePreference.js';
 
 const ThemeContext = createContext(null);
-const THEME_STORAGE_KEY = 'portfolio-theme';
 
 export function ThemeProvider({ children }) {
-  const [theme, setTheme] = useState(() => (
-    window.localStorage.getItem(THEME_STORAGE_KEY) === 'light' ? 'light' : 'dark'
-  ));
+  const [themeState, setThemeState] = useState(readInitialThemeState);
+  const { theme, hasManualPreference } = themeState;
 
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme;
-    window.localStorage.setItem(THEME_STORAGE_KEY, theme);
-  }, [theme]);
+    if (hasManualPreference) persistThemePreference(theme);
+  }, [theme, hasManualPreference]);
+
+  useEffect(() => {
+    return subscribeToSystemTheme(window, (systemPrefersDark) => {
+      setThemeState((currentState) => createThemeStateAfterSystemChange(currentState, systemPrefersDark));
+    });
+  }, []);
 
   const toggleTheme = () => {
-    setTheme((currentTheme) => (currentTheme === 'dark' ? 'light' : 'dark'));
+    setThemeState((currentState) => ({
+      theme: currentState.theme === 'dark' ? 'light' : 'dark',
+      hasManualPreference: true,
+    }));
   };
 
   return (
