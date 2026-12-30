@@ -111,14 +111,19 @@ export default function LoginPage({
         </div>
       )}
 
-      {authError && (
-        <div
-          className="mb-5 flex items-center gap-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs sm:text-sm text-rose-200"
-          role="alert">
-          <AlertCircle className="h-4 w-4 shrink-0 text-rose-300" />
-          <span>{authError}</span>
-        </div>
-      )}
+
+{authError && (
+  <div
+    className="mb-5 flex items-center gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs sm:text-sm dark:border-rose-500/30 dark:bg-rose-500/10"
+    role="alert"
+  >
+    <AlertCircle className="h-4 w-4 shrink-0 text-rose-800 dark:text-rose-300" />
+    <span className="text-rose-800 dark:text-rose-200">
+      {authError}
+    </span>
+  </div>
+)}
+
 
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         {/* Email Field */}

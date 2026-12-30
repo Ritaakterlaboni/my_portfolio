@@ -5,8 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <script>
       (() => {
-        const savedTheme = localStorage.getItem('portfolio-theme');
-        document.documentElement.dataset.theme = savedTheme === 'light' ? 'light' : 'dark';
+        let savedTheme = null;
+        let systemPrefersDark = true;
+        try {
+          const candidate = window.localStorage.getItem('portfolio-theme');
+          if (candidate === 'light' || candidate === 'dark') savedTheme = candidate;
+        } catch {
+          // Continue with the system theme when browser storage is unavailable.
+        }
+        try {
+          if (typeof window.matchMedia === 'function') {
+            systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          }
+        } catch {
+          // Keep the existing dark default if matchMedia is unavailable.
+        }
+        document.documentElement.dataset.theme = savedTheme || (systemPrefersDark ? 'dark' : 'light');
       })();
     </script>
     <title>Rita Akter Laboni — Creative MERN Stack & Frontend Developer</title>
@@ -32,8 +46,8 @@
     />
     
     <link rel="icon" type="image/png" sizes="64x64" href="/images/favicon-white-64.png?v=2" />
-    <script type="module" crossorigin src="/assets/index-BZi6kjiF.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-DXpoi7zE.css">
+    <script type="module" crossorigin src="/assets/index-DrkCw5Mu.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-qZHaQy25.css">
   </head>
   <body class="bg-[#050713] text-slate-100 antialiased selection:bg-indigo-500/30 selection:text-indigo-200 overflow-x-hidden">
     <div id="root"></div>

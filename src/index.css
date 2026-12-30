@@ -392,6 +392,10 @@ html[data-theme='light'] [class~='text-purple-200'],
 html[data-theme='light'] [class~='text-purple-300'],
 html[data-theme='light'] [class~='text-violet-300'] { color: #6b21a8 !important; }
 html[data-theme='light'] [class~='text-amber-300'] { color: #b45309 !important; }
+html[data-theme='light'] p[role='alert'][class~='bg-amber-400/10'][class~='text-amber-100'] {
+  background-color: #fef3c7 !important;
+  color: #92400e !important;
+}
 html[data-theme='light'] [class~='text-rose-200'],
 html[data-theme='light'] [class~='text-rose-300'] { color: #be123c !important; }
 
@@ -2005,3 +2009,4 @@ html[data-theme='light'] .blog-prose .hljs-punctuation { color: #475569; }
     color: #334155 !important;
   }
 }
+
