@@ -265,17 +265,22 @@ export default function Navbar() {
         </div>
 
         {/* Mobile Hamburger Button */}
-        <button
-          ref={mobileMenuTriggerRef}
-          type="button"
-          onClick={() => setIsMobileMenuOpen((open) => !open)}
-          aria-label={isMobileMenuOpen ? 'Close Navigation Menu' : 'Open Navigation Menu'}
-          aria-expanded={isMobileMenuOpen}
-          aria-controls="mobile-navigation-drawer"
-          className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-dark-900/80 text-slate-200 shadow-sm backdrop-blur-md lg:hidden transition-colors hover:text-white hover:border-white/20"
-        >
-          {isMobileMenuOpen ? <FaTimes className="text-base" /> : <FaBars className="text-base" />}
-        </button>
+       {/* Mobile Theme Toggle + Hamburger */}
+<div className="flex lg:hidden shrink-0 items-center gap-2">
+  <ThemeToggle className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-dark-900/80 text-slate-200 shadow-sm backdrop-blur-md transition-colors hover:text-white hover:border-white/20" />
+
+  <button
+    ref={mobileMenuTriggerRef}
+    type="button"
+    onClick={() => setIsMobileMenuOpen((open) => !open)}
+    aria-label={isMobileMenuOpen ? 'Close Navigation Menu' : 'Open Navigation Menu'}
+    aria-expanded={isMobileMenuOpen}
+    aria-controls="mobile-navigation-drawer"
+    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-dark-900/80 text-slate-200 shadow-sm backdrop-blur-md transition-colors hover:text-white hover:border-white/20"
+  >
+    {isMobileMenuOpen ? <FaTimes className="text-base" /> : <FaBars className="text-base" />}
+  </button>
+</div>
       </div>
 
       {/* Full-Viewport Mobile Navigation Drawer (portaled outside header stacking context) */}
