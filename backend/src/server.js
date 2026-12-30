@@ -16,7 +16,9 @@ const isValidPort =
   configuredPort <= 65535;
 
 if (!isValidPort) {
-  console.error('Backend startup failed: PORT must be an integer between 1 and 65535.');
+  console.error(
+    'Backend startup failed: PORT must be an integer between 1 and 65535.'
+  );
   process.exitCode = 1;
 } else {
   let server;
@@ -44,16 +46,20 @@ if (!isValidPort) {
 
   for (const signal of ['SIGINT', 'SIGTERM']) {
     process.once(signal, () => {
-      shutdown(signal).catch(() => {
-        console.error('Backend shutdown failed.');
+      shutdown(signal).catch((error) => {
+        console.error('Backend shutdown failed:', error);
         process.exitCode = 1;
       });
     });
   }
 
   try {
+    console.info('Validating authentication configuration...');
+
     const { validateAuthConfig } = await import('./config/auth.js');
     validateAuthConfig();
+
+    console.info('Connecting to MongoDB...');
 
     const {
       connectDB,
@@ -65,6 +71,8 @@ if (!isValidPort) {
     const { default: app } = await import('./app.js');
 
     await connectDB();
+
+    console.info('MongoDB connected successfully.');
 
     const [
       userModule,
@@ -86,6 +94,8 @@ if (!isValidPort) {
       import('./models/AnalyticsCounter.js')
     ]);
 
+    console.info('Initializing MongoDB models...');
+
     await Promise.all([
       userModule.default.init(),
       messageModule.default.init(),
@@ -99,7 +109,6 @@ if (!isValidPort) {
 
     console.info('MongoDB models and indexes initialized.');
 
-    // Updated for Render deployment
     server = app.listen(configuredPort, '0.0.0.0');
 
     server.once('listening', () => {
@@ -107,15 +116,13 @@ if (!isValidPort) {
     });
 
     server.on('error', (error) => {
-      const errorCode =
-        /^[A-Z0-9_]{1,64}$/.test(error?.code ?? '')
-          ? error.code
-          : 'SERVER_ERROR';
+      console.error('Server error:', error);
 
-      console.error(`Backend startup failed (${errorCode}).`);
-
-      disconnectDB().catch(() => {
-        console.error('MongoDB disconnect failed after server startup error.');
+      disconnectDB().catch((disconnectError) => {
+        console.error(
+          'MongoDB disconnect failed:',
+          disconnectError
+        );
       });
 
       process.exitCode = 1;
@@ -124,16 +131,14 @@ if (!isValidPort) {
   } catch (error) {
     try {
       await disconnectDB();
-    } catch {
-      console.error('MongoDB disconnect failed after startup error.');
+    } catch (disconnectError) {
+      console.error(
+        'MongoDB disconnect failed after startup error:',
+        disconnectError
+      );
     }
 
-    const errorName =
-      /^[A-Za-z][A-Za-z0-9]{0,63}$/.test(error?.name ?? '')
-        ? error.name
-        : 'Error';
-
-    console.error(`Backend startup failed (${errorName}).`);
+    console.error('Backend startup failed:', error);
 
     process.exitCode = 1;
   }
